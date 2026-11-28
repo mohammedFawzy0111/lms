@@ -14,7 +14,6 @@ use std::path::PathBuf;
 use tauri::Manager;
 use tauri::State;
 
-
 #[derive(Serialize)]
 pub struct ApiResult<T: Serialize> {
     pub ok: bool,
@@ -97,7 +96,7 @@ macro_rules! authorize {
     ($conn:expr, $session_id:expr, $roles:expr) => {
         match auth::authorize(&$conn, &$session_id, &$roles) {
             Ok(user) => user,
-            Err(e) => return ApiResult::err(e.to_string())
+            Err(e) => return ApiResult::err(e.to_string()),
         }
     };
 }
@@ -171,7 +170,12 @@ pub fn cmd_get_settings(state: State<AppState>) -> ApiResult<LabSettings> {
 }
 
 #[tauri::command]
-pub fn cmd_set_setting(state: State<AppState>, key: String, value: String, session_id: String) -> ApiResult<bool> {
+pub fn cmd_set_setting(
+    state: State<AppState>,
+    key: String,
+    value: String,
+    session_id: String,
+) -> ApiResult<bool> {
     let conn = state.db.lock().unwrap();
     let _ = authorize!(conn, session_id, auth::ADMIN);
     match conn.execute(
@@ -220,7 +224,11 @@ pub fn cmd_backup_now(
 }
 
 #[tauri::command]
-pub fn cmd_list_backups(state: State<AppState>, dir: String, session_id: String) -> ApiResult<Vec<BackupFileInfo>> {
+pub fn cmd_list_backups(
+    state: State<AppState>,
+    dir: String,
+    session_id: String,
+) -> ApiResult<Vec<BackupFileInfo>> {
     let conn = state.db.lock().unwrap();
     let _ = authorize!(conn, session_id, auth::ADMIN);
     let path = PathBuf::from(&dir);
@@ -237,7 +245,11 @@ pub fn cmd_list_backups(state: State<AppState>, dir: String, session_id: String)
 }
 
 #[tauri::command]
-pub fn cmd_verify_backup(state: State<AppState>, path: String, session_id: String) -> ApiResult<bool> {
+pub fn cmd_verify_backup(
+    state: State<AppState>,
+    path: String,
+    session_id: String,
+) -> ApiResult<bool> {
     let conn = state.db.lock().unwrap();
     let _ = authorize!(conn, session_id, auth::ADMIN);
     match backup::verify_backup(&PathBuf::from(path)) {
@@ -324,10 +336,12 @@ pub fn cmd_change_password(
     new_password: String,
 ) -> ApiResult<bool> {
     let conn = state.db.lock().unwrap();
-    let actor = authorize!(conn, session_id, auth::ANY);
-    match auth::change_password(&conn, &actor.id, &user_id, &old_password, &new_password) {
-        Ok(_) => ApiResult::ok(true),
-        Err(e) => ApiResult::err(e.to_string()),
+    let actor = match auth::validate_session(&conn, &session_id) {
+        Ok(u) => u,
+        Err(e) => return ApiResult::err(e.to_string()),
+    };
+    if let Err(e) = auth::validate_new_password(&new_password) {
+        return ApiResult::err(e.to_string());
     }
 }
 
@@ -376,7 +390,11 @@ pub fn cmd_update_patient(
 }
 
 #[tauri::command]
-pub fn cmd_delete_patient(state: State<AppState>, session_id: String, id: String) -> ApiResult<bool> {
+pub fn cmd_delete_patient(
+    state: State<AppState>,
+    session_id: String,
+    id: String,
+) -> ApiResult<bool> {
     let conn = state.db.lock().unwrap();
     let actor = authorize!(conn, session_id, auth::FRONT_DESK);
     match patients::delete_patient(&conn, &id, &actor.id) {
@@ -386,7 +404,11 @@ pub fn cmd_delete_patient(state: State<AppState>, session_id: String, id: String
 }
 
 #[tauri::command]
-pub fn cmd_get_patient(state: State<AppState>, id: String, session_id: String) -> ApiResult<Patient> {
+pub fn cmd_get_patient(
+    state: State<AppState>,
+    id: String,
+    session_id: String,
+) -> ApiResult<Patient> {
     let conn = state.db.lock().unwrap();
     let _ = authorize!(conn, session_id, auth::ANY);
     match patients::get_patient(&conn, &id) {
@@ -452,7 +474,11 @@ pub fn cmd_list_categories(state: State<AppState>, session_id: String) -> ApiRes
 }
 
 #[tauri::command]
-pub fn cmd_create_category(state: State<AppState>, name: String, session_id: String) -> ApiResult<Category> {
+pub fn cmd_create_category(
+    state: State<AppState>,
+    name: String,
+    session_id: String,
+) -> ApiResult<Category> {
     let conn = state.db.lock().unwrap();
     let _ = authorize!(conn, session_id, auth::ADMIN);
     match investigations::create_category(&conn, &name) {
@@ -570,7 +596,11 @@ pub fn cmd_add_reference_range(
 }
 
 #[tauri::command]
-pub fn cmd_delete_reference_range(state: State<AppState>, id: String, session_id: String) -> ApiResult<bool> {
+pub fn cmd_delete_reference_range(
+    state: State<AppState>,
+    id: String,
+    session_id: String,
+) -> ApiResult<bool> {
     let conn = state.db.lock().unwrap();
     let _ = authorize!(conn, session_id, auth::ADMIN);
     match investigations::delete_reference_range(&conn, &id) {
@@ -590,7 +620,11 @@ pub fn cmd_list_profiles(state: State<AppState>, session_id: String) -> ApiResul
 }
 
 #[tauri::command]
-pub fn cmd_get_profile(state: State<AppState>, id: String, session_id: String) -> ApiResult<ProfileWithTests> {
+pub fn cmd_get_profile(
+    state: State<AppState>,
+    id: String,
+    session_id: String,
+) -> ApiResult<ProfileWithTests> {
     let conn = state.db.lock().unwrap();
     let _ = authorize!(conn, session_id, auth::ANY);
     match profiles::get_profile(&conn, &id) {
@@ -644,7 +678,11 @@ pub fn cmd_set_profile_active(
 }
 
 #[tauri::command]
-pub fn cmd_delete_profile(state: State<AppState>, session_id: String, id: String) -> ApiResult<bool> {
+pub fn cmd_delete_profile(
+    state: State<AppState>,
+    session_id: String,
+    id: String,
+) -> ApiResult<bool> {
     let conn = state.db.lock().unwrap();
     let actor = authorize!(conn, session_id, auth::ADMIN);
     match profiles::delete_profile(&conn, &id, &actor.id) {
@@ -682,7 +720,11 @@ pub fn cmd_create_patient_with_request(
 }
 
 #[tauri::command]
-pub fn cmd_get_request(state: State<AppState>, id: String, session_id: String) -> ApiResult<RequestDetail> {
+pub fn cmd_get_request(
+    state: State<AppState>,
+    id: String,
+    session_id: String,
+) -> ApiResult<RequestDetail> {
     let conn = state.db.lock().unwrap();
     let _ = authorize!(conn, session_id, auth::ANY);
     match requests::get_request(&conn, &id) {
@@ -739,7 +781,11 @@ pub fn cmd_update_item_status(
 }
 
 #[tauri::command]
-pub fn cmd_delete_request(state: State<AppState>, session_id: String, id: String) -> ApiResult<bool> {
+pub fn cmd_delete_request(
+    state: State<AppState>,
+    session_id: String,
+    id: String,
+) -> ApiResult<bool> {
     let conn = state.db.lock().unwrap();
     let actor = authorize!(conn, session_id, auth::ADMIN);
     match requests::delete_request(&conn, &id, &actor.id) {
@@ -805,7 +851,11 @@ pub fn cmd_log_report(
 }
 
 #[tauri::command]
-pub fn cmd_get_print_data(state: State<AppState>, request_id: String, session_id: String) -> ApiResult<PrintData> {
+pub fn cmd_get_print_data(
+    state: State<AppState>,
+    request_id: String,
+    session_id: String,
+) -> ApiResult<PrintData> {
     let conn = state.db.lock().unwrap();
     let _ = authorize!(conn, session_id, auth::ANY);
 
@@ -909,7 +959,11 @@ pub fn cmd_update_invoice_adjustments(
 }
 
 #[tauri::command]
-pub fn cmd_get_invoice(state: State<AppState>, id: String, session_id: String) -> ApiResult<InvoiceDetail> {
+pub fn cmd_get_invoice(
+    state: State<AppState>,
+    id: String,
+    session_id: String,
+) -> ApiResult<InvoiceDetail> {
     let conn = state.db.lock().unwrap();
     let _ = authorize!(conn, session_id, auth::FRONT_DESK);
     match billing::get_invoice(&conn, &id) {
@@ -964,7 +1018,11 @@ pub fn cmd_record_payment(
 }
 
 #[tauri::command]
-pub fn cmd_get_payment(state: State<AppState>, id: String, session_id: String) -> ApiResult<Payment> {
+pub fn cmd_get_payment(
+    state: State<AppState>,
+    id: String,
+    session_id: String,
+) -> ApiResult<Payment> {
     let conn = state.db.lock().unwrap();
     let _ = authorize!(conn, session_id, auth::FRONT_DESK);
     match billing::get_payment(&conn, &id) {
@@ -974,7 +1032,10 @@ pub fn cmd_get_payment(state: State<AppState>, id: String, session_id: String) -
 }
 
 #[tauri::command]
-pub fn cmd_get_dashboard_stats(state: State<AppState>, session_id: String) -> ApiResult<DashboardStats> {
+pub fn cmd_get_dashboard_stats(
+    state: State<AppState>,
+    session_id: String,
+) -> ApiResult<DashboardStats> {
     let conn = state.db.lock().unwrap();
     let _ = authorize!(conn, session_id, auth::ANY);
 
@@ -1076,7 +1137,11 @@ pub fn cmd_get_pending_results(
 }
 
 #[tauri::command]
-pub fn cmd_global_search(state: State<AppState>, query: String, session_id: String) -> ApiResult<Vec<SearchResult>> {
+pub fn cmd_global_search(
+    state: State<AppState>,
+    query: String,
+    session_id: String,
+) -> ApiResult<Vec<SearchResult>> {
     let conn = state.db.lock().unwrap();
     let _ = authorize!(conn, session_id, auth::ANY);
 

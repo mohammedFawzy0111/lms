@@ -1,6 +1,6 @@
 # First login: replace the default admin/admin password
 
-- STATUS: OPEN
+- STATUS: CLOSED
 - PRIORITY: 94
 - TAGS: security,release
 

@@ -37,7 +37,11 @@ pub fn seed_if_empty(conn: &Connection) -> Result<()> {
     }
 
     let admin_id: String = conn
-        .query_row("SELECT id FROM users WHERE role = 'admin' ORDER BY created_at LIMIT 1", [], |r| r.get(0))
+        .query_row(
+            "SELECT id FROM users WHERE role = 'admin' ORDER BY created_at LIMIT 1",
+            [],
+            |r| r.get(0),
+        )
         .map_err(|_| anyhow!("no admin user to seed as"))?;
 
     for (username, password, full_name, role) in USERS {
@@ -69,7 +73,11 @@ pub fn seed_if_empty(conn: &Connection) -> Result<()> {
                 phone: Some(phone.to_string()),
                 address: Some("Demo address".into()),
                 email: None,
-                referring_physician: if i % 3 == 0 { Some("Dr. Demo".into()) } else { None },
+                referring_physician: if i % 3 == 0 {
+                    Some("Dr. Demo".into())
+                } else {
+                    None
+                },
                 notes: None,
             },
             &admin_id,
@@ -87,7 +95,11 @@ pub fn seed_if_empty(conn: &Connection) -> Result<()> {
                 requests::NewRequest {
                     patient_id: patient.id.clone(),
                     investigation_ids: ids,
-                    priority: if (i + r) % 4 == 0 { "urgent".into() } else { "normal".into() },
+                    priority: if (i + r) % 4 == 0 {
+                        "urgent".into()
+                    } else {
+                        "normal".into()
+                    },
                     collection_date: None,
                     due_date: None,
                     notes: None,
@@ -98,17 +110,17 @@ pub fn seed_if_empty(conn: &Connection) -> Result<()> {
 
             // Spread the requests over every state the UI has to handle.
             match (i + r) % 5 {
-                0 => {}                                                    // pending, nothing entered
-                1 => enter_results(conn, &req, gender, true, false, &admin_id)?,  // drafts only
-                2 => finish(conn, &req, gender, i % 2 == 0, &admin_id)?,          // final, not invoiced
+                0 => {},                                                         // pending, nothing entered
+                1 => enter_results(conn, &req, gender, true, false, &admin_id)?, // drafts only
+                2 => finish(conn, &req, gender, i % 2 == 0, &admin_id)?, // final, not invoiced
                 3 => {
                     finish(conn, &req, gender, false, &admin_id)?;
-                    invoice_and_pay(conn, &req.id, true, &admin_id)?;               // paid in full
-                }
+                    invoice_and_pay(conn, &req.id, true, &admin_id)?; // paid in full
+                },
                 _ => {
                     finish(conn, &req, gender, i % 2 == 1, &admin_id)?;
-                    invoice_and_pay(conn, &req.id, false, &admin_id)?;              // partly paid
-                }
+                    invoice_and_pay(conn, &req.id, false, &admin_id)?; // partly paid
+                },
             }
         }
     }
@@ -116,7 +128,9 @@ pub fn seed_if_empty(conn: &Connection) -> Result<()> {
     let counts: Vec<String> = ["patients", "lab_requests", "results", "invoices", "payments"]
         .iter()
         .map(|t| {
-            let n: i64 = conn.query_row(&format!("SELECT COUNT(*) FROM {t}"), [], |r| r.get(0)).unwrap_or(-1);
+            let n: i64 = conn
+                .query_row(&format!("SELECT COUNT(*) FROM {t}"), [], |r| r.get(0))
+                .unwrap_or(-1);
             format!("{t}={n}")
         })
         .collect();
@@ -197,7 +211,11 @@ fn invoice_and_pay(conn: &Connection, request_id: &str, full: bool, actor_id: &s
         conn,
         billing::NewPayment {
             invoice_id: detail.invoice.id,
-            amount: if full { total } else { (total / 2.0).floor().max(1.0) },
+            amount: if full {
+                total
+            } else {
+                (total / 2.0).floor().max(1.0)
+            },
             method: "cash".into(),
             reference_note: None,
         },

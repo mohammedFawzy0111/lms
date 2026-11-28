@@ -17,6 +17,7 @@ pub struct User {
     pub role: String,
     pub is_active: bool,
     pub created_at: String,
+    pub must_change_password: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -46,7 +47,8 @@ pub fn revoke_user_sessions(conn: &Connection, user_id: &str) -> Result<()> {
 /// The role comes from the database, never from what the frontend remembers.
 pub fn validate_session(conn: &Connection, session_id: &str) -> Result<User> {
     let user = conn.query_row(
-        "SELECT u.id, u.username, u.full_name, u.role, u.is_active, u.created_at
+        "SELECT u.id, u.username, u.full_name, u.role, u.is_active, u.created_at,
+                u.must_change_password
          FROM sessions s JOIN users u ON u.id = s.user_id
          WHERE s.id = ?1 AND s.is_active = 1
            AND s.expires_at > datetime('now') AND u.is_active = 1",
@@ -59,6 +61,7 @@ pub fn validate_session(conn: &Connection, session_id: &str) -> Result<User> {
                 role: r.get(3)?,
                 is_active: r.get::<_, i64>(4)? != 0,
                 created_at: r.get(5)?,
+                must_change_password: r.get::<_, i64>(6)? != 0,
             })
         },
     );
@@ -80,6 +83,9 @@ pub const STAFF: &[&str] = &["admin", "technician", "receptionist"];
 /// Validate the session, check the role, and return the acting user.
 pub fn authorize(conn: &Connection, session_id: &str, allowed: &[&str]) -> Result<User> {
     let user = validate_session(conn, session_id)?;
+    if user.must_change_password {
+        return Err(anyhow!("You must change your password before continuing."));
+    }
     if !allowed.is_empty() && !allowed.contains(&user.role.as_str()) {
         return Err(anyhow!("Your role ({}) is not allowed to do this.", user.role));
     }
@@ -98,6 +104,20 @@ pub fn require_admin(conn: &Connection, actor_id: &str) -> Result<()> {
 
     if role != "admin" {
         return Err(anyhow!("Only an Administrator can do this"));
+    }
+    Ok(())
+}
+
+pub const MIN_PASSWORD_LEN: usize = 8;
+
+/// Rules for a new password. Called from the commands, not from create_user,
+/// so the debug seed (tech/tech and friends) keeps working.
+pub fn validate_new_password(pw: &str) -> Result<()> {
+    if pw.chars().count() < MIN_PASSWORD_LEN {
+        return Err(anyhow!("Password must be at least {} characters", MIN_PASSWORD_LEN));
+    }
+    if pw.eq_ignore_ascii_case("admin") || pw.eq_ignore_ascii_case("password") {
+        return Err(anyhow!("That password is too common"));
     }
     Ok(())
 }
@@ -121,10 +141,13 @@ pub fn seed_default_admin(conn: &Connection) -> Result<()> {
 
     if count == 0 {
         let hash = hash_password("admin")?;
+        // Release builds force a new password at first login. Debug builds wipe the
+        // database on every start, so forcing it there would only get in the way.
+        let force = !cfg!(debug_assertions);
         conn.execute(
-            "INSERT INTO users (id, username, password_hash, full_name, role)
-             VALUES (?1, 'admin', ?2, 'Administrator', 'admin')",
-            params![Uuid::new_v4().to_string(), hash],
+            "INSERT INTO users (id, username, password_hash, full_name, role, must_change_password)
+             VALUES (?1, 'admin', ?2, 'Administrator', 'admin', ?3)",
+            params![Uuid::new_v4().to_string(), hash, force as i64],
         )?;
     }
 
@@ -132,8 +155,9 @@ pub fn seed_default_admin(conn: &Connection) -> Result<()> {
 }
 
 pub fn login(conn: &Connection, username: &str, password: &str) -> Result<Session> {
-    let result: rusqlite::Result<(String, String, String, String, i64, String)> = conn.query_row(
-        "SELECT id, username, password_hash, full_name, role, is_active, created_at
+    let result: rusqlite::Result<(String, String, String, String, i64, String, i64)> = conn.query_row(
+        "SELECT id, username, password_hash, full_name, role, is_active, created_at,
+                must_change_password
          FROM users WHERE username = ?1 COLLATE NOCASE",
         params![username],
         |row| {
@@ -144,11 +168,12 @@ pub fn login(conn: &Connection, username: &str, password: &str) -> Result<Sessio
                 row.get::<_, String>(4)?,
                 row.get::<_, i64>(5)?,
                 row.get::<_, String>(6)?,
+                row.get::<_, i64>(7)?,
             ))
         },
     );
 
-    let (id, hash, full_name, role, is_active, created_at) = match result {
+    let (id, hash, full_name, role, is_active, created_at, must_change) = match result {
         Ok(r) => r,
         Err(_) => return Err(anyhow!("Invalid username or password")),
     };
@@ -190,6 +215,7 @@ pub fn login(conn: &Connection, username: &str, password: &str) -> Result<Sessio
             role,
             is_active: true,
             created_at,
+            must_change_password: must_change != 0,
         },
         expires_at,
     })
@@ -249,12 +275,13 @@ pub fn create_user(
         role: role.to_string(),
         is_active: true,
         created_at: now,
+        must_change_password: false,
     })
 }
 
 pub fn list_users(conn: &Connection) -> Result<Vec<User>> {
     let mut stmt = conn.prepare(
-        "SELECT id, username, full_name, role, is_active, created_at
+        "SELECT id, username, full_name, role, is_active, created_at, must_change_password
         FROM users ORDER BY created_at ASC",
     )?;
 
@@ -267,6 +294,7 @@ pub fn list_users(conn: &Connection) -> Result<Vec<User>> {
                 role: row.get(3)?,
                 is_active: row.get::<_, i64>(4)? != 0,
                 created_at: row.get(5)?,
+                must_change_password: row.get::<_, i64>(6)? != 0,
             })
         })?
         .filter_map(|r| r.ok())
@@ -325,8 +353,11 @@ pub fn reset_password(
 
     let new_hash = hash_password(new_password)?;
 
+    // An admin knows the temporary password, so the user must replace it at next login.
     conn.execute(
-        "UPDATE users SET password_hash = ?1, updated_at = datetime('now') WHERE id = ?2",
+        "UPDATE users SET password_hash = ?1, must_change_password = 1,
+                updated_at = datetime('now')
+         WHERE id = ?2",
         params![new_hash, user_id],
     )?;
     revoke_user_sessions(conn, user_id)?;
@@ -359,9 +390,15 @@ pub fn change_password(
         return Err(anyhow!("current password is incorrect"));
     }
 
+    if old_password == new_password {
+        return Err(anyhow!("The new password must be different from the current one"));
+    }
+
     let new_hash = hash_password(new_password)?;
     conn.execute(
-        "UPDATE users SET password_hash = ?1, updated_at = datetime('now') WHERE id = ?2",
+        "UPDATE users SET password_hash = ?1, must_change_password = 0,
+                updated_at = datetime('now')
+         WHERE id = ?2",
         params![new_hash, user_id],
     )?;
     revoke_user_sessions(conn, user_id)?;

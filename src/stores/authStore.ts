@@ -7,6 +7,7 @@ export interface User {
   username: string;
   full_name: string;
   role: "admin" | "technician" | "receptionist" | "readonly";
+  must_change_password: boolean;
   is_active: boolean;
   created_at: string;
 }

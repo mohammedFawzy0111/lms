@@ -7,8 +7,15 @@ import { useEnterKeyNav } from "../../hooks/useEnterKeyNav";
 import { useAuthStore, type User } from "../../stores/authStore";
 
 const FORM_ID = "change-password-form";
+const MIN_LEN = 8;
 
-export function ChangePasswordModal({ user, onClose }: { user: User; onClose: () => void }) {
+interface Props {
+  user: User;
+  onClose?: () => void;
+  forced?: boolean;
+}
+
+export function ChangePasswordModal({ user, onClose, forced }: Props) {
   const [oldPass, setOldPass] = useState("");
   const [newPass, setNewPass] = useState("");
   const [confirmPass, setConfirmPass] = useState("");
@@ -17,6 +24,8 @@ export function ChangePasswordModal({ user, onClose }: { user: User; onClose: ()
   const [done, setDone] = useState(false);
   const enterKeyProps = useEnterKeyNav();
 
+  const close = () => onClose?.();
+
   // After success, close shortly. Changing your own password ends your sessions,
   // so sign out and let the Login page take over. The cleanup cancels the timer if the user closes first.
   useEffect(() => {
@@ -24,7 +33,7 @@ export function ChangePasswordModal({ user, onClose }: { user: User; onClose: ()
     const t = setTimeout(() => {
       const auth = useAuthStore.getState();
       if (auth.session?.user.id === user.id) void auth.logout();
-      else onClose();
+      else onClose?.();
     }, 1200);
     return () => clearTimeout(t);
   }, [done, onClose, user.id]);
@@ -33,6 +42,7 @@ export function ChangePasswordModal({ user, onClose }: { user: User; onClose: ()
 
   async function submit() {
     if (!ready || saving) return;
+    if (newPass.length < MIN_LEN) return setError(`The new password must be at least ${MIN_LEN} charcters`);
     if (newPass !== confirmPass) return setError("The new passwords don't match");
     setSaving(true);
     setError(null);
@@ -49,20 +59,23 @@ export function ChangePasswordModal({ user, onClose }: { user: User; onClose: ()
   return (
     <Modal
       size="sm"
-      title={`Change Password — ${user.full_name}`}
-      onClose={onClose}
+      title={forced ? "Choose a new password" : `Change Password — ${user.full_name}`}
+      onClose={forced ? () => {} : close}
       footer={
         done ? (
-          <button className="action-btn" onClick={onClose}>Close</button>
+          forced ? null : <button className="action-btn" onClick={onClose}>Close</button>
         ) : (
           <>
-            <button className="action-btn" onClick={onClose}>Cancel</button>
+          {forced ? (
+            <button className="action-btn" type="button" onClick={() => void useAuthStore.getState().logout()}> Sign out </button>
+          ) : (
+          <button className="action-btn" onClick={onClose}>Cancel</button>
+          )}
             <button className="save-btn" type="submit" form={FORM_ID} disabled={saving || !ready}>
               {saving ? "Saving..." : "Change Password"}
             </button>
           </>
-        )
-      }
+        )}
     >
       {done ? (
         <Notice tone="success">Password changed. Please sign in again.</Notice>
@@ -76,6 +89,11 @@ export function ChangePasswordModal({ user, onClose }: { user: User; onClose: ()
             submit();
           }}
         >
+        {forced && (
+          <div style={{ fontSize: 13, opacity: 0.8 }}>
+            For security you must replace the temporary password before using the app.
+          </div>
+        )}
           {error && <div className="error">{error}</div>}
           <Field label="Current Password">
             <input className="field__input" type="password" value={oldPass} autoFocus autoComplete="current-password" onChange={(e) => setOldPass(e.target.value)} />

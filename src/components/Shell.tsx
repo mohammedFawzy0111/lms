@@ -19,6 +19,7 @@ import { clsx } from "clsx";
 import { useAuthStore } from "../stores/authStore";
 import { useSettingsStore, useRegionalKey } from "../stores/settingsStore";
 import "./styles/Shell.css";
+import { ChangePasswordModal } from "../pages/users/ChangePasswordModal";
 
 const NAV = [
   {
@@ -142,7 +143,11 @@ export default function Shell() {
 
       {/* Main */}
       <main className="shell__main">
-        <Outlet key={regionalKey} />
+        {user?.must_change_password ? (
+          <ChangePasswordModal user={user} forced onClose={() => {}} />
+        ) : (
+          <Outlet key={regionalKey} />
+        )}
       </main>
     </div>
   );
