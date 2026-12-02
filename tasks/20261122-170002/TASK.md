@@ -1,6 +1,6 @@
 # Automatic backup never runs: table name typo `lab_sittings`
 
-- STATUS: OPEN
+- STATUS: CLOSED
 - PRIORITY: 96
 - TAGS: bug,backup
 

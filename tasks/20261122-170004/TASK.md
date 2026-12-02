@@ -1,6 +1,6 @@
 # GitHub release workflow and alpha versioning
 
-- STATUS: OPEN
+- STATUS: CLOSED
 - PRIORITY: 90
 - TAGS: release,ci
 

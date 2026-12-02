@@ -343,6 +343,11 @@ pub fn cmd_change_password(
     if let Err(e) = auth::validate_new_password(&new_password) {
         return ApiResult::err(e.to_string());
     }
+
+    match auth::change_password(&conn, &actor.id, &user_id, &old_password, &new_password) {
+        Ok(_) => ApiResult::ok(true),
+        Err(e) => ApiResult::err(e.to_string()),
+    }
 }
 
 #[tauri::command]
