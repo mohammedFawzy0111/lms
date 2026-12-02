@@ -6,6 +6,7 @@ import { PatientFormModal } from "./patients/PatientFormModal";
 import { PatientsTable } from "./patients/PatientsTable";
 import type { Patient } from "./patients/types";
 import { usePatientList } from "./patients/usePatientList";
+import { useCan } from "../lib/permissions"
 import "./styles/Patients.css";
 
 export default function Patients() {
@@ -14,6 +15,8 @@ export default function Patients() {
   const [query, setQuery] = useState("");
   const [form, setForm] = useState<Patient | "new" | null>(null);
   const [detail, setDetail] = useState<Patient | null>(null);
+
+  const can = useCan();
 
   // Debounced fetch whenever the query changes (also runs on first mount).
   useEffect(() => {
@@ -35,10 +38,10 @@ export default function Patients() {
     <Page
       title="Patients"
       subtitle={`${patients.length} patient${patients.length !== 1 ? "s" : ""}`}
-      actionBtn={
+      actionBtn={ can("patient.write") ? (
         <button className="save-btn" onClick={() => setForm("new")}>
           + New Patient
-        </button>
+        </button> ) : undefined
       }
     >
       <div className="toolbar">

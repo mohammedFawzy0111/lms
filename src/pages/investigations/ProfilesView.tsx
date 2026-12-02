@@ -4,6 +4,7 @@ import { StatusBadge } from "../../components/ui/StatusBadge";
 import { api, errMsg } from "../../lib/api";
 import { ProfileFormModal } from "./ProfileFormModal";
 import type { Profile } from "./types";
+import { useCan } from "../../lib/permissions";
 
 interface Props {
   showForm: Profile | null | "new";
@@ -14,6 +15,7 @@ export function ProfilesView({ showForm, setShowForm }: Props) {
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const can = useCan();
 
   const load = useCallback(async () => {
     try {
@@ -40,10 +42,17 @@ export function ProfilesView({ showForm, setShowForm }: Props) {
   }
 
   const toggleActive = (p: Profile) =>
-    run(() => api("cmd_set_profile_active", { id: p.id, active: !p.is_active }));
+    run(() =>
+      api("cmd_set_profile_active", { id: p.id, active: !p.is_active }),
+    );
 
   const remove = (p: Profile) => {
-    if (!confirm(`Delete profile "${p.name}"? This won't delete the underlying tests.`)) return;
+    if (
+      !confirm(
+        `Delete profile "${p.name}"? This won't delete the underlying tests.`,
+      )
+    )
+      return;
     return run(() => api("cmd_delete_profile", { id: p.id }));
   };
 
@@ -55,9 +64,27 @@ export function ProfilesView({ showForm, setShowForm }: Props) {
         rows={profiles}
         getRowKey={(p) => p.id}
         columns={[
-          { key: "name", header: "Name", cell: (p) => <strong>{p.name}</strong> },
-          { key: "description", header: "Description", cell: (p) => <span className="cell-muted">{p.description ?? "—"}</span> },
-          { key: "test_count", header: "Tests", cell: (p) => <span className="badge-count">{p.test_count} {p.test_count === 1 ? "test" : "tests"}</span> },
+          {
+            key: "name",
+            header: "Name",
+            cell: (p) => <strong>{p.name}</strong>,
+          },
+          {
+            key: "description",
+            header: "Description",
+            cell: (p) => (
+              <span className="cell-muted">{p.description ?? "—"}</span>
+            ),
+          },
+          {
+            key: "test_count",
+            header: "Tests",
+            cell: (p) => (
+              <span className="badge-count">
+                {p.test_count} {p.test_count === 1 ? "test" : "tests"}
+              </span>
+            ),
+          },
           {
             key: "is_active",
             header: "Status",
@@ -72,11 +99,28 @@ export function ProfilesView({ showForm, setShowForm }: Props) {
             header: "Actions",
             cell: (p) => (
               <div className="row-actions">
-                <button className="action-btn" onClick={() => setShowForm(p)}>Edit</button>
-                <button className="action-btn" onClick={() => toggleActive(p)}>
-                  {p.is_active ? "Disable" : "Enable"}
-                </button>
-                <button className="action-btn action-btn--danger" onClick={() => remove(p)}>Delete</button>
+                {can("catalogue.edit") && (
+                  <>
+                    <button
+                      className="action-btn"
+                      onClick={() => setShowForm(p)}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      className="action-btn"
+                      onClick={() => toggleActive(p)}
+                    >
+                      {p.is_active ? "Disable" : "Enable"}
+                    </button>
+                    <button
+                      className="action-btn action-btn--danger"
+                      onClick={() => remove(p)}
+                    >
+                      Delete
+                    </button>
+                  </>
+                )}
               </div>
             ),
           },

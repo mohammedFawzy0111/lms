@@ -10,6 +10,7 @@ import { LabInfoCard } from "./LabInfoCard";
 import { RegionalCard } from "./RegionalCard";
 import type { SettingsForm } from "./types";
 import { useFlash } from "./useFlash";
+import { useCan } from "../../lib/permissions";
 
 function fromSettings(s: LabSettings): SettingsForm {
   return {
@@ -31,6 +32,9 @@ export function SettingsEditor({ settings }: { settings: LabSettings }) {
   const [form, setForm] = useState<SettingsForm>(() => fromSettings(settings));
   const [saving, setSaving] = useState(false);
   const { flash, show, clear } = useFlash();
+  const can = useCan();
+
+  const canWrite = can("settings.write");
 
   function set<K extends keyof SettingsForm>(key: K, value: SettingsForm[K]) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -41,9 +45,14 @@ export function SettingsEditor({ settings }: { settings: LabSettings }) {
     setSaving(true);
     try {
       const saved = fromSettings(settings);
-      const changed = (Object.keys(form) as (keyof SettingsForm)[]).filter((k) => form[k] !== saved[k]);
+      const changed = (Object.keys(form) as (keyof SettingsForm)[]).filter(
+        (k) => form[k] !== saved[k],
+      );
       await Promise.all(changed.map((k) => update(k, form[k])));
-      show("success", changed.length ? "Settings saved successfully" : "No changes to save");
+      show(
+        "success",
+        changed.length ? "Settings saved successfully" : "No changes to save",
+      );
     } catch (e) {
       show("error", errMsg(e));
     } finally {
@@ -56,19 +65,26 @@ export function SettingsEditor({ settings }: { settings: LabSettings }) {
       title="Settings"
       subtitle="Configure laboratory information and preferences"
       actionBtn={
-        <button className="save-btn" onClick={save} disabled={saving}>
-          <Save size={13} />
-          {saving ? "Saving..." : "Save Changes"}
-        </button>
+        canWrite ? (
+          <button className="save-btn" onClick={save} disabled={saving}>
+            <Save size={13} />
+            {saving ? "Saving..." : "Save Changes"}
+          </button>
+        ) : undefined
       }
     >
       {flash && <Notice tone={flash.type}>{flash.text}</Notice>}
 
       <div className="settings-body">
-        <LabInfoCard form={form} onChange={set} />
+        <fieldset
+          disabled={!canWrite}
+          style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}
+        >
+          <LabInfoCard form={form} onChange={set} />
+          <RegionalCard form={form} onChange={set} />
+        </fieldset>
         <AppearanceCard />
-        <RegionalCard form={form} onChange={set} />
-        <BackupCard settings={settings} />
+        {can("backup.manage") && <BackupCard settings={settings} />}
       </div>
     </Page>
   );

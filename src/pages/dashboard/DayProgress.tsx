@@ -12,7 +12,15 @@ interface Props {
   urgentIsPartial: boolean;
 }
 
-function Figure({ label, value, note }: { label: string; value: string; note: string }) {
+function Figure({
+  label,
+  value,
+  note,
+}: {
+  label: string;
+  value: string;
+  note: string;
+}) {
   return (
     <div className="figure">
       <span className="figure__label">{label}</span>
@@ -26,11 +34,18 @@ function Figure({ label, value, note }: { label: string; value: string; note: st
  * The first thing on the page: how much work is waiting, and how today is going.
  * Solid = done, striped = waiting. Pattern plus labels, so it doesn't rely on green vs amber.
  */
-export function DayProgress({ stats, loading, urgentRequests, urgentIsPartial }: Props) {
+export function DayProgress({
+  stats,
+  loading,
+  urgentRequests,
+  urgentIsPartial,
+}: Props) {
   if (!stats) {
     return (
       <section className="day card">
-        <h2 className="day__headline">{loading ? "Loading..." : "Today's numbers aren't available"}</h2>
+        <h2 className="day__headline">
+          {loading ? "Loading..." : "Today's numbers aren't available"}
+        </h2>
       </section>
     );
   }
@@ -63,15 +78,23 @@ export function DayProgress({ stats, loading, urgentRequests, urgentIsPartial }:
         >
           {total > 0 && (
             <>
-              {done > 0 && <span className="meter__done" style={{ flexGrow: done }} />}
-              {waiting > 0 && <span className="meter__waiting" style={{ flexGrow: waiting }} />}
+              {done > 0 && (
+                <span className="meter__done" style={{ flexGrow: done }} />
+              )}
+              {waiting > 0 && (
+                <span
+                  className="meter__waiting"
+                  style={{ flexGrow: waiting }}
+                />
+              )}
             </>
           )}
         </div>
 
         <div className="day__legend">
           <span>
-            <CheckCircle2 size={13} className="icon--done" /> {done} completed today
+            <CheckCircle2 size={13} className="icon--done" /> {done} completed
+            today
           </span>
           <span>
             <Clock size={13} className="icon--waiting" /> {waiting} waiting
@@ -80,8 +103,18 @@ export function DayProgress({ stats, loading, urgentRequests, urgentIsPartial }:
       </div>
 
       <div className="day__figures">
-        <Figure label="Patients today" value={String(stats.today_patients)} note={`${stats.monthly_patients} this month`} />
-        <Figure label="Revenue today" value={money(stats.today_revenue)} note={`${money(stats.monthly_revenue)} this month`} />
+        <Figure
+          label="Patients today"
+          value={String(stats.today_patients)}
+          note={`${stats.monthly_patients} this month`}
+        />
+        {stats.today_revenue != null && stats.monthly_revenue != null && (
+          <Figure
+            label="Revenue today"
+            value={money(stats.today_revenue)}
+            note={`${money(stats.monthly_revenue)} this month`}
+          />
+        )}
       </div>
     </section>
   );

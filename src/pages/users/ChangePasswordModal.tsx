@@ -7,15 +7,20 @@ import { useEnterKeyNav } from "../../hooks/useEnterKeyNav";
 import { useAuthStore, type User } from "../../stores/authStore";
 
 const FORM_ID = "change-password-form";
-const MIN_LEN = 8;
+const MIN_LEN = 8; // keep in sync with MIN_PASSWORD_LEN in auth.rs
 
 interface Props {
   user: User;
+  /** Not needed in forced mode, where the dialog cannot be dismissed. */
   onClose?: () => void;
+  /**
+   * First-login mode: the user must set a new password before using the app.
+   * Escape, the backdrop and Cancel are disabled; Sign out is the only way out.
+   */
   forced?: boolean;
 }
 
-export function ChangePasswordModal({ user, onClose, forced }: Props) {
+export function ChangePasswordModal({ user, onClose, forced = false }: Props) {
   const [oldPass, setOldPass] = useState("");
   const [newPass, setNewPass] = useState("");
   const [confirmPass, setConfirmPass] = useState("");
@@ -42,7 +47,7 @@ export function ChangePasswordModal({ user, onClose, forced }: Props) {
 
   async function submit() {
     if (!ready || saving) return;
-    if (newPass.length < MIN_LEN) return setError(`The new password must be at least ${MIN_LEN} charcters`);
+    if (newPass.length < MIN_LEN) return setError(`The new password must be at least ${MIN_LEN} characters`);
     if (newPass !== confirmPass) return setError("The new passwords don't match");
     setSaving(true);
     setError(null);
@@ -60,22 +65,26 @@ export function ChangePasswordModal({ user, onClose, forced }: Props) {
     <Modal
       size="sm"
       title={forced ? "Choose a new password" : `Change Password — ${user.full_name}`}
+      // Modal calls this on Escape and backdrop click, so a no-op makes it undismissable.
       onClose={forced ? () => {} : close}
       footer={
         done ? (
-          forced ? null : <button className="action-btn" onClick={onClose}>Close</button>
+          forced ? null : <button className="action-btn" onClick={close}>Close</button>
         ) : (
           <>
-          {forced ? (
-            <button className="action-btn" type="button" onClick={() => void useAuthStore.getState().logout()}> Sign out </button>
-          ) : (
-          <button className="action-btn" onClick={onClose}>Cancel</button>
-          )}
+            {forced ? (
+              <button className="action-btn" type="button" onClick={() => void useAuthStore.getState().logout()}>
+                Sign out
+              </button>
+            ) : (
+              <button className="action-btn" type="button" onClick={close}>Cancel</button>
+            )}
             <button className="save-btn" type="submit" form={FORM_ID} disabled={saving || !ready}>
               {saving ? "Saving..." : "Change Password"}
             </button>
           </>
-        )}
+        )
+      }
     >
       {done ? (
         <Notice tone="success">Password changed. Please sign in again.</Notice>
@@ -89,17 +98,18 @@ export function ChangePasswordModal({ user, onClose, forced }: Props) {
             submit();
           }}
         >
-        {forced && (
-          <div style={{ fontSize: 13, opacity: 0.8 }}>
-            For security you must replace the temporary password before using the app.
-          </div>
-        )}
+          {forced && (
+            <div style={{ fontSize: 13, opacity: 0.85 }}>
+              For security you must replace the temporary password before using LMS.
+            </div>
+          )}
           {error && <div className="error">{error}</div>}
           <Field label="Current Password">
             <input className="field__input" type="password" value={oldPass} autoFocus autoComplete="current-password" onChange={(e) => setOldPass(e.target.value)} />
           </Field>
           <Field label="New Password">
             <input className="field__input" type="password" value={newPass} autoComplete="new-password" onChange={(e) => setNewPass(e.target.value)} />
+            <div style={{ fontSize: 12, opacity: 0.65, marginTop: 4 }}>At least {MIN_LEN} characters</div>
           </Field>
           <Field label="Confirm New Password">
             <input className="field__input" type="password" value={confirmPass} autoComplete="new-password" onChange={(e) => setConfirmPass(e.target.value)} />

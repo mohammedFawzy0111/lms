@@ -6,6 +6,7 @@ import { api, errMsg } from "../../lib/api";
 import { money } from "../../lib/format";
 import type { Category, Investigation } from "./types";
 import type { useInvestigationList } from "./useInvestigationList";
+import { useCan } from "../../lib/permissions";
 
 interface Props {
   categories: Category[];
@@ -18,6 +19,8 @@ export function IndividualTests({ categories, list, onEdit, onRanges }: Props) {
   const { items, loading, load, reload, setError } = list;
   const [activeCat, setActiveCat] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+
+  const can = useCan();
 
   // Debounced fetch whenever the filter changes (also runs on first mount).
   useEffect(() => {
@@ -43,7 +46,11 @@ export function IndividualTests({ categories, list, onEdit, onRanges }: Props) {
     );
 
   const remove = (inv: Investigation) => {
-    if (!confirm(`Delete "${inv.test_name}" (${inv.test_code})? This removes its reference ranges too.`))
+    if (
+      !confirm(
+        `Delete "${inv.test_name}" (${inv.test_code})? This removes its reference ranges too.`,
+      )
+    )
       return;
     return run(() => api("cmd_delete_investigation", { id: inv.id }));
   };
@@ -53,7 +60,9 @@ export function IndividualTests({ categories, list, onEdit, onRanges }: Props) {
       <div className="toolbar">
         <CatTabs
           categories={categories.map((c) => c.id)}
-          categoriesLabels={Object.fromEntries(categories.map((c) => [c.id, c.name]))}
+          categoriesLabels={Object.fromEntries(
+            categories.map((c) => [c.id, c.name]),
+          )}
           onSelect={(v) => setActiveCat(v || null)}
         />
         <input
@@ -68,10 +77,24 @@ export function IndividualTests({ categories, list, onEdit, onRanges }: Props) {
         rows={items}
         getRowKey={(r) => r.id}
         columns={[
-          { key: "test_code", header: "Code", cell: (s) => <span className="font-mono">{s.test_code}</span> },
+          {
+            key: "test_code",
+            header: "Code",
+            cell: (s) => <span className="font-mono">{s.test_code}</span>,
+          },
           { key: "test_name", header: "Test Name" },
-          { key: "category_name", header: "Category", cell: (s) => <span className="cell-muted">{s.category_name ?? "—"}</span> },
-          { key: "unit", header: "Unit", cell: (s) => <span className="cell-muted">{s.unit ?? "—"}</span> },
+          {
+            key: "category_name",
+            header: "Category",
+            cell: (s) => (
+              <span className="cell-muted">{s.category_name ?? "—"}</span>
+            ),
+          },
+          {
+            key: "unit",
+            header: "Unit",
+            cell: (s) => <span className="cell-muted">{s.unit ?? "—"}</span>,
+          },
           { key: "cost", header: "Cost", cell: (s) => money(s.cost) },
           {
             key: "is_active",
@@ -87,12 +110,28 @@ export function IndividualTests({ categories, list, onEdit, onRanges }: Props) {
             header: "Actions",
             cell: (s) => (
               <div className="row-actions">
-                <button className="action-btn" onClick={() => onRanges(s)}>Ranges</button>
-                <button className="action-btn" onClick={() => onEdit(s)}>Edit</button>
-                <button className="action-btn" onClick={() => toggleActive(s)}>
-                  {s.is_active ? "Disable" : "Enable"}
+                <button className="action-btn" onClick={() => onRanges(s)}>
+                  Ranges
                 </button>
-                <button className="action-btn action-btn--danger" onClick={() => remove(s)}>Delete</button>
+                {can("catalogue.edit") && (
+                  <>
+                    <button className="action-btn" onClick={() => onEdit(s)}>
+                      Edit
+                    </button>
+                    <button
+                      className="action-btn"
+                      onClick={() => toggleActive(s)}
+                    >
+                      {s.is_active ? "Disable" : "Enable"}
+                    </button>
+                    <button
+                      className="action-btn action-btn--danger"
+                      onClick={() => remove(s)}
+                    >
+                      Delete
+                    </button>
+                  </>
+                )}
               </div>
             ),
           },

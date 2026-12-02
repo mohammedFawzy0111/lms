@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   Users,
@@ -14,14 +14,22 @@ import {
   ClipboardList,
   Receipt,
 } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactElement } from "react";
 import { clsx } from "clsx";
 import { useAuthStore } from "../stores/authStore";
+import { can, type Permission } from "../lib/permissions";
+import { Notice } from "./ui/Notice";
+import { ChangePasswordModal } from "../pages/users/ChangePasswordModal";
 import { useSettingsStore, useRegionalKey } from "../stores/settingsStore";
 import "./styles/Shell.css";
-import { ChangePasswordModal } from "../pages/users/ChangePasswordModal";
 
-const NAV = [
+const NAV: {
+  to: string;
+  label: string;
+  icon: ReactElement;
+  end?: boolean;
+  perm?: Permission; // hidden unless the role has it
+}[] = [
   {
     to: "/",
     label: "Dashboard",
@@ -29,14 +37,14 @@ const NAV = [
     end: true,
   },
   { to: "/requests", label: "Requests", icon: <ClipboardList size={15} /> },
-  { to: "/billing", label: "Billing", icon: <Receipt size={15} /> },
+  { to: "/billing", label: "Billing", icon: <Receipt size={15} />, perm: "billing.read" },
   {
     to: "/investigations",
     label: "Investigations",
     icon: <TestTube2 size={15} />,
   },
   { to: "/patients", label: "Patients", icon: <UserPlus size={15} /> },
-  { to: "/users", label: "Users", icon: <Users size={15} /> },
+  { to: "/users", label: "Users", icon: <Users size={15} />, perm: "users.manage" },
   { to: "/settings", label: "Settings", icon: <Settings size={15} /> },
 ];
 
@@ -48,6 +56,9 @@ export default function Shell() {
   const setTheme = useSettingsStore((s) => s.setTheme);
   const regionalKey = useRegionalKey();
   const navigate = useNavigate();
+  const location = useLocation();
+  const denied = (location.state as { denied?: boolean } | null)?.denied === true;
+  const visibleNav = NAV.filter((i) => !i.perm || can(user?.role, i.perm));
   const isDark = (settings?.theme ?? "dark") === "dark";
 
   async function handleLogout() {
@@ -80,7 +91,7 @@ export default function Shell() {
 
         {/* Nav */}
         <nav className="sidebar__nav">
-          {NAV.map((item) => (
+          {visibleNav.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -144,9 +155,17 @@ export default function Shell() {
       {/* Main */}
       <main className="shell__main">
         {user?.must_change_password ? (
-          <ChangePasswordModal user={user} forced onClose={() => {}} />
+          // First login: nothing else is usable until the password is replaced.
+          <ChangePasswordModal user={user} forced />
         ) : (
-          <Outlet key={regionalKey} />
+          <>
+            {denied && (
+              <div style={{ padding: "12px 24px 0" }}>
+                <Notice tone="error">You don't have access to that page.</Notice>
+              </div>
+            )}
+            <Outlet key={regionalKey} />
+          </>
         )}
       </main>
     </div>

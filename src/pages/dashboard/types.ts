@@ -1,11 +1,11 @@
 /** Field names match the Rust `DashboardStats` struct exactly. */
 export interface DashboardStats {
   today_patients: number;
-  today_revenue: number;
+  today_revenue: number | null;
   pending_investigation: number;
   completed_today: number;
   monthly_patients: number;
-  monthly_revenue: number;
+  monthly_revenue: number | null;
 }
 
 export interface RecentActivityEntry {

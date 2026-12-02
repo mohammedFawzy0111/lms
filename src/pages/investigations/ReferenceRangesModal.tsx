@@ -3,8 +3,14 @@ import { Modal } from "../../components/ui/Modal";
 import { api, errMsg } from "../../lib/api";
 import { AGE_GROUPS, GENDERS } from "./types";
 import type { Investigation, ReferenceRange } from "./types";
+import { useCan } from "../../lib/permissions";
 
-const EMPTY = { age_group: "adult", gender: "any", min_value: "", max_value: "" };
+const EMPTY = {
+  age_group: "adult",
+  gender: "any",
+  min_value: "",
+  max_value: "",
+};
 const numOrNull = (v: string) => (v === "" ? null : parseFloat(v));
 
 export function ReferenceRangesModal({
@@ -18,6 +24,7 @@ export function ReferenceRangesModal({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState(EMPTY);
+  const can = useCan();
 
   const load = useCallback(async () => {
     try {
@@ -61,16 +68,22 @@ export function ReferenceRangesModal({
       setDraft(EMPTY);
     });
 
-  const removeRange = (id: string) => run(() => api("cmd_delete_reference_range", { id }));
+  const removeRange = (id: string) =>
+    run(() => api("cmd_delete_reference_range", { id }));
 
-  const setField = (k: keyof typeof EMPTY, v: string) => setDraft((p) => ({ ...p, [k]: v }));
+  const setField = (k: keyof typeof EMPTY, v: string) =>
+    setDraft((p) => ({ ...p, [k]: v }));
 
   return (
     <Modal
       size="wide"
       title={`Reference Ranges — ${investigation.test_name} (${investigation.unit ?? "no unit"})`}
       onClose={onClose}
-      footer={<button className="action-btn" onClick={onClose}>Close</button>}
+      footer={
+        <button className="action-btn" onClick={onClose}>
+          Close
+        </button>
+      }
     >
       <div className="stack">
         {error && <div className="error">{error}</div>}
@@ -96,7 +109,14 @@ export function ReferenceRangesModal({
                   <td>{r.min_value ?? "—"}</td>
                   <td>{r.max_value ?? "—"}</td>
                   <td>
-                    <button className="action-btn" onClick={() => removeRange(r.id)}>Remove</button>
+                    {can("catalogue.edit") && (
+                      <button
+                        className="action-btn"
+                        onClick={() => removeRange(r.id)}
+                      >
+                        Remove
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -108,7 +128,9 @@ export function ReferenceRangesModal({
                     onChange={(e) => setField("age_group", e.target.value)}
                   >
                     {AGE_GROUPS.map((g) => (
-                      <option key={g} value={g}>{g}</option>
+                      <option key={g} value={g}>
+                        {g}
+                      </option>
                     ))}
                   </select>
                 </td>
@@ -119,7 +141,9 @@ export function ReferenceRangesModal({
                     onChange={(e) => setField("gender", e.target.value)}
                   >
                     {GENDERS.map((g) => (
-                      <option key={g} value={g}>{g}</option>
+                      <option key={g} value={g}>
+                        {g}
+                      </option>
                     ))}
                   </select>
                 </td>
@@ -141,9 +165,13 @@ export function ReferenceRangesModal({
                     onChange={(e) => setField("max_value", e.target.value)}
                   />
                 </td>
-                <td>
-                  <button className="save-btn" onClick={addRange}>Add</button>
-                </td>
+                {can("catalogue.edit") && (
+                  <td>
+                    <button className="save-btn" onClick={addRange}>
+                      Add
+                    </button>
+                  </td>
+                )}
               </tr>
             </tbody>
           </table>

@@ -7,6 +7,7 @@ import { api, errMsg } from "../../lib/api";
 import { dateOnly, money } from "../../lib/format";
 import { StatusSelect } from "./StatusSelect";
 import type { ReportLogEntry, RequestDetail } from "./types";
+import { useCan } from "../../lib/permissions";
 
 interface Props {
   requestId: string;
@@ -16,11 +17,18 @@ interface Props {
   onPrint: (requestId: string) => void;
 }
 
-export function RequestDetailModal({ requestId, onClose, onChanged, onPrint }: Props) {
+export function RequestDetailModal({
+  requestId,
+  onClose,
+  onChanged,
+  onPrint,
+}: Props) {
   const navigate = useNavigate();
   const [detail, setDetail] = useState<RequestDetail | null>(null);
   const [history, setHistory] = useState<ReportLogEntry[]>([]);
   const [error, setError] = useState<string | null>(null);
+
+  const can = useCan();
 
   // Refreshes quietly: the modal keeps showing the old data instead of flashing "Loading...".
   const load = useCallback(async () => {
@@ -51,22 +59,30 @@ export function RequestDetailModal({ requestId, onClose, onChanged, onPrint }: P
     }
   }
 
-  const changeStatus = (status: string) => update("cmd_update_request_status", { id: requestId, status });
+  const changeStatus = (status: string) =>
+    update("cmd_update_request_status", { id: requestId, status });
   const changeItemStatus = (itemId: string, status: string) =>
     update("cmd_update_item_status", { itemId, status });
 
   return (
     <Modal
       size="wide"
-      title={detail ? `${detail.request_no} — ${detail.patient.full_name}` : "Lab Request"}
+      title={
+        detail
+          ? `${detail.request_no} — ${detail.patient.full_name}`
+          : "Lab Request"
+      }
       onClose={onClose}
       footer={
         <>
           <button className="action-btn" onClick={onClose}>
             Close
           </button>
-          {detail && (
-            <button className="action-btn" onClick={() => navigate(`/billing?request=${detail.id}`)}>
+          {detail && can("billing.read") && (
+            <button
+              className="action-btn"
+              onClick={() => navigate(`/billing?request=${detail.id}`)}
+            >
               💳 Billing
             </button>
           )}
@@ -81,16 +97,33 @@ export function RequestDetailModal({ requestId, onClose, onChanged, onPrint }: P
         ) : (
           <>
             <div className="detail-grid">
-              <DetailField label="Patient ID" value={detail.patient.patient_no} />
-              <DetailField label="Priority" value={detail.priority} capitalize />
-              <DetailField label="Request Date" value={dateOnly(detail.request_date)} />
-              <DetailField label="Collection Date" value={dateOnly(detail.collection_date)} />
+              <DetailField
+                label="Patient ID"
+                value={detail.patient.patient_no}
+              />
+              <DetailField
+                label="Priority"
+                value={detail.priority}
+                capitalize
+              />
+              <DetailField
+                label="Request Date"
+                value={dateOnly(detail.request_date)}
+              />
+              <DetailField
+                label="Collection Date"
+                value={dateOnly(detail.collection_date)}
+              />
               <DetailField label="Due Date" value={dateOnly(detail.due_date)} />
               <DetailField label="Notes" value={detail.notes ?? "—"} />
             </div>
 
             <Field label="Overall Request Status">
-              <StatusSelect value={detail.status} onChange={changeStatus} />
+              <StatusSelect
+                value={detail.status}
+                onChange={changeStatus}
+                disabled={!can("request.status")}
+              />
             </Field>
 
             <Field label="Test Items">
@@ -113,6 +146,7 @@ export function RequestDetailModal({ requestId, onClose, onChanged, onPrint }: P
                         <StatusSelect
                           value={item.status}
                           onChange={(s) => changeItemStatus(item.id, s)}
+                          disabled={!can("request.status")}
                         />
                       </td>
                     </tr>
@@ -137,7 +171,10 @@ export function RequestDetailModal({ requestId, onClose, onChanged, onPrint }: P
                         <td>{h.generated_by_name ?? "Unknown"}</td>
                         <td className="cell-muted">{h.generated_at}</td>
                         <td>
-                          <button className="action-btn" onClick={() => onPrint(detail.id)}>
+                          <button
+                            className="action-btn"
+                            onClick={() => onPrint(detail.id)}
+                          >
                             Reprint
                           </button>
                         </td>

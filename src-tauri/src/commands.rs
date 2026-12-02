@@ -58,11 +58,11 @@ pub struct ReportLogEntry {
 #[derive(Debug, Serialize)]
 pub struct DashboardStats {
     pub today_patients: i64,
-    pub today_revenue: f64,
+    pub today_revenue: Option<f64>,
     pub pending_investigation: i64,
     pub completed_today: i64,
     pub monthly_patients: i64,
-    pub monthly_revenue: f64,
+    pub monthly_revenue: Option<f64>,
 }
 
 #[derive(Debug, Serialize)]
@@ -1042,7 +1042,10 @@ pub fn cmd_get_dashboard_stats(
     session_id: String,
 ) -> ApiResult<DashboardStats> {
     let conn = state.db.lock().unwrap();
-    let _ = authorize!(conn, session_id, auth::ANY);
+    let actor = authorize!(conn, session_id, auth::ANY);
+
+    // Money is only for roles that may read billing; everyone else gets None (null).
+    let sees_money = auth::FRONT_DESK.contains(&actor.role.as_str());
 
     // Single query with 6 scalar subqueries — one round-trip instead of 6.
     match conn.query_row(
@@ -1058,11 +1061,11 @@ pub fn cmd_get_dashboard_stats(
         |r| {
             Ok(DashboardStats {
                 today_patients: r.get(0)?,
-                today_revenue: r.get(1)?,
+                today_revenue: sees_money.then(|| r.get(1)).transpose()?,
                 pending_investigation: r.get(2)?,
                 completed_today: r.get(3)?,
                 monthly_patients: r.get(4)?,
-                monthly_revenue: r.get(5)?,
+                monthly_revenue: sees_money.then(|| r.get(5)).transpose()?,
             })
         },
     ) {

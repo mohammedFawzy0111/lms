@@ -8,14 +8,19 @@ import { ProfilesView } from "./investigations/ProfilesView";
 import { ReferenceRangesModal } from "./investigations/ReferenceRangesModal";
 import { useInvestigationList } from "./investigations/useInvestigationList";
 import type { Category, Investigation, Profile } from "./investigations/types";
+import { useCan } from "../lib/permissions";
 
 export default function Investigations() {
   const [view, setView] = useState<"tests" | "profiles">("tests");
   const [categories, setCategories] = useState<Category[]>([]);
   const [showForm, setShowForm] = useState<Investigation | null | "new">(null);
   const [rangesFor, setRangesFor] = useState<Investigation | null>(null);
-  const [showProfileForm, setShowProfileForm] = useState<Profile | null | "new">(null);
+  const [showProfileForm, setShowProfileForm] = useState<
+    Profile | null | "new"
+  >(null);
   const list = useInvestigationList();
+
+  const can = useCan();
 
   const loadCategories = useCallback(async () => {
     try {
@@ -34,12 +39,16 @@ export default function Investigations() {
     <Page
       title="Investigation"
       actionBtn={
-        <button
-          className="save-btn"
-          onClick={() => (view === "tests" ? setShowForm("new") : setShowProfileForm("new"))}
-        >
-          {view === "tests" ? "+ New Test" : "+ New Profile"}
-        </button>
+        can("catalogue.edit") ? (
+          <button
+            className="save-btn"
+            onClick={() =>
+              view === "tests" ? setShowForm("new") : setShowProfileForm("new")
+            }
+          >
+            {view === "tests" ? "+ New Test" : "+ New Profile"}
+          </button>
+        ) : undefined
       }
     >
       <Tabs>
@@ -83,7 +92,10 @@ export default function Investigations() {
       )}
 
       {rangesFor && (
-        <ReferenceRangesModal investigation={rangesFor} onClose={() => setRangesFor(null)} />
+        <ReferenceRangesModal
+          investigation={rangesFor}
+          onClose={() => setRangesFor(null)}
+        />
       )}
     </Page>
   );

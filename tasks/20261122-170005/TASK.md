@@ -1,6 +1,6 @@
 # Role-aware UI: hide what a role cannot use
 
-- STATUS: OPEN
+- STATUS: CLOSED
 - PRIORITY: 88
 - TAGS: ux,security
 

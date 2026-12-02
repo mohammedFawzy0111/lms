@@ -65,7 +65,9 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
 
   setTheme: (theme) => {
     applyTheme(theme);
-    get().update("theme", theme);
+    get()
+      .update("theme", theme)
+      .catch(() => {});
   },
 }));
 

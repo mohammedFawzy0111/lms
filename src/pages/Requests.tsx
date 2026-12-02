@@ -9,6 +9,7 @@ import { RequestsTable } from "./requests/RequestsTable";
 import { STATUSES, STATUS_LABELS } from "./requests/constants";
 import { useRequestList } from "./requests/useRequestList";
 import "./styles/Requests.css";
+import { useCan } from "../lib/permissions";
 
 export default function Requests() {
   const navigate = useNavigate();
@@ -19,6 +20,8 @@ export default function Requests() {
   const [showNew, setShowNew] = useState(false);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+
+  const can = useCan();
 
   // Debounced fetch whenever the filter changes (also runs on first mount).
   useEffect(() => {
@@ -60,9 +63,11 @@ export default function Requests() {
               Print Selected({selectedIds.size})
             </button>
           )}
-          <button className="save-btn" onClick={() => setShowNew(true)}>
-            + New Request
-          </button>
+          {can("request.create") ? (
+            <button className="save-btn" onClick={() => setShowNew(true)}>
+              + New Request
+            </button>
+          ) : undefined}
         </>
       }
     >
@@ -96,10 +101,7 @@ export default function Requests() {
       />
 
       {showNew && (
-        <NewRequestModal
-          onClose={() => setShowNew(false)}
-          onSaved={reload}
-        />
+        <NewRequestModal onClose={() => setShowNew(false)} onSaved={reload} />
       )}
 
       {detailId && (

@@ -4,6 +4,7 @@ import { useAuthStore } from "./stores/authStore";
 import { useRegionalKey, useSettingsStore } from "./stores/settingsStore";
 import TitleBar from "./components/TitleBar";
 import Shell from "./components/Shell";
+import RequirePerm from "./components/RequirePerm";
 import Login from "./pages/Login";
 import "./components/styles/AppFrame.css";
 const Dashboard = lazy(() => import("./pages/Dashboard"));
@@ -83,8 +84,22 @@ export default function App() {
                         path="/investigations"
                         element={<Investigations />}
                       />
-                      <Route path="/billing" element={<Billing />} />
-                      <Route path="/users" element={<Users />} />
+                      <Route
+                        path="/billing"
+                        element={
+                          <RequirePerm perm="billing.read">
+                            <Billing />
+                          </RequirePerm>
+                        }
+                      />
+                      <Route
+                        path="/users"
+                        element={
+                          <RequirePerm perm="users.manage">
+                            <Users />
+                          </RequirePerm>
+                        }
+                      />
                       <Route path="/settings" element={<Settings />} />
                       <Route path="*" element={<Navigate to="/" replace />} />
                     </Route>

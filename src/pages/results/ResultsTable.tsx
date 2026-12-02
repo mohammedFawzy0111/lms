@@ -1,5 +1,6 @@
 import { DataTable } from "../../components/ui/CustomTable";
 import { StatusBadge } from "../../components/ui/StatusBadge";
+import { useCan } from "../../lib/permissions";
 import { FLAGS, TEXT_OPTIONS } from "./constants";
 import { isFinal, isNumeric, type Edit, type TestResult } from "./types";
 
@@ -14,12 +15,24 @@ interface Props {
 
 function FlagCell({ flag }: { flag: string | null }) {
   if (!flag) return <span className="cell-muted">—</span>;
-  if (flag === "normal") return <span className="flag-ok" title="Normal">✓</span>;
+  if (flag === "normal")
+    return (
+      <span className="flag-ok" title="Normal">
+        ✓
+      </span>
+    );
   const f = FLAGS[flag];
-  return f ? <StatusBadge tone={f.tone}>{f.label}</StatusBadge> : <span className="cell-muted">{flag}</span>;
+  return f ? (
+    <StatusBadge tone={f.tone}>{f.label}</StatusBadge>
+  ) : (
+    <span className="cell-muted">{flag}</span>
+  );
 }
 
 export function ResultsTable({ rows, editFor, onEdit, saving, onSave }: Props) {
+  const can = useCan();
+  const canWrite = can("result.write");
+
   return (
     <DataTable
       rows={rows}
@@ -49,31 +62,43 @@ export function ResultsTable({ rows, editFor, onEdit, saving, onSave }: Props) {
                 step="any"
                 placeholder="0.00"
                 value={editFor(r).numeric_value}
-                disabled={isFinal(r)}
-                onChange={(e) => onEdit(r.request_item_id, "numeric_value", e.target.value)}
+                disabled={isFinal(r) || !canWrite}
+                onChange={(e) =>
+                  onEdit(r.request_item_id, "numeric_value", e.target.value)
+                }
               />
             ) : (
               <select
                 className="field__input result-input"
                 value={editFor(r).text_value}
-                disabled={isFinal(r)}
-                onChange={(e) => onEdit(r.request_item_id, "text_value", e.target.value)}
+                disabled={isFinal(r) || !canWrite}
+                onChange={(e) =>
+                  onEdit(r.request_item_id, "text_value", e.target.value)
+                }
               >
                 <option value="">—</option>
                 {TEXT_OPTIONS.map((o) => (
-                  <option key={o} value={o}>{o}</option>
+                  <option key={o} value={o}>
+                    {o}
+                  </option>
                 ))}
               </select>
             ),
         },
-        { key: "unit", header: "Unit", cell: (r) => <span className="cell-muted">{r.unit ?? "—"}</span> },
+        {
+          key: "unit",
+          header: "Unit",
+          cell: (r) => <span className="cell-muted">{r.unit ?? "—"}</span>,
+        },
         {
           key: "reference",
           header: "Reference Range",
           cell: (r) => (
             <div className="cell-stack">
               <span className="cell-muted">
-                {r.ref_min != null && r.ref_max != null ? `${r.ref_min} – ${r.ref_max}` : "—"}
+                {r.ref_min != null && r.ref_max != null
+                  ? `${r.ref_min} – ${r.ref_max}`
+                  : "—"}
               </span>
               {r.ref_age_group && (
                 <span className="ref-note capitalize">
@@ -83,7 +108,11 @@ export function ResultsTable({ rows, editFor, onEdit, saving, onSave }: Props) {
             </div>
           ),
         },
-        { key: "flag", header: "Flag", cell: (r) => <FlagCell flag={r.flag} /> },
+        {
+          key: "flag",
+          header: "Flag",
+          cell: (r) => <FlagCell flag={r.flag} />,
+        },
         {
           key: "notes",
           header: "Notes",
@@ -92,8 +121,10 @@ export function ResultsTable({ rows, editFor, onEdit, saving, onSave }: Props) {
               className="field__input result-input"
               placeholder="Optional..."
               value={editFor(r).notes}
-              disabled={isFinal(r)}
-              onChange={(e) => onEdit(r.request_item_id, "notes", e.target.value)}
+              disabled={isFinal(r) || !canWrite}
+              onChange={(e) =>
+                onEdit(r.request_item_id, "notes", e.target.value)
+              }
             />
           ),
         },
@@ -101,20 +132,32 @@ export function ResultsTable({ rows, editFor, onEdit, saving, onSave }: Props) {
           key: "status",
           header: "Status",
           cell: (r) =>
-            isFinal(r) ? <StatusBadge tone="success">Final</StatusBadge> : <StatusBadge>Draft</StatusBadge>,
+            isFinal(r) ? (
+              <StatusBadge tone="success">Final</StatusBadge>
+            ) : (
+              <StatusBadge>Draft</StatusBadge>
+            ),
         },
         {
           key: "actions",
           header: "Actions",
           cell: (r) => {
-            if (isFinal(r)) return null;
+            if (isFinal(r) || !canWrite) return null;
             const mine = saving === r.request_item_id;
             return (
               <div className="row-actions">
-                <button className="action-btn" disabled={!!saving} onClick={() => onSave(r, true)}>
+                <button
+                  className="action-btn"
+                  disabled={!!saving}
+                  onClick={() => onSave(r, true)}
+                >
                   {mine ? "..." : "Draft"}
                 </button>
-                <button className="save-btn" disabled={!!saving} onClick={() => onSave(r, false)}>
+                <button
+                  className="save-btn"
+                  disabled={!!saving}
+                  onClick={() => onSave(r, false)}
+                >
                   {mine ? "..." : "Finalize"}
                 </button>
               </div>
