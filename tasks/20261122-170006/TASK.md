@@ -1,6 +1,6 @@
 # Alpha README, known limitations and a clinical disclaimer
 
-- STATUS: OPEN
+- STATUS: CLOSED
 - PRIORITY: 80
 - TAGS: docs,release
 
