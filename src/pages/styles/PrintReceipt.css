@@ -1,64 +1,64 @@
 /* 80 mm thermal receipt: black on white, no tints, nothing that depends on colour. */
 
 .sheet.rc-sheet {
-  width: 80mm;
-  min-height: 0;
-  padding: 5mm 4mm;
+	width: 80mm;
+	min-height: 0;
+	padding: 5mm 4mm;
 }
 @media print {
-  .sheet.rc-sheet {
-    width: 80mm;
-    margin: 0 auto; /* stays centred if the paper is wider than 80 mm */
-    padding: 3mm 4mm;
-  }
+	.sheet.rc-sheet {
+		width: 80mm;
+		margin: 0 auto; /* stays centred if the paper is wider than 80 mm */
+		padding: 3mm 4mm;
+	}
 }
 
 .rc {
-  color: #000;
-  font-size: 12px;
+	color: #000;
+	font-size: 12px;
 }
 .rc-head {
-  margin-bottom: 3mm;
-  font-size: 11px;
-  line-height: 1.4;
-  text-align: center;
+	margin-bottom: 3mm;
+	font-size: 11px;
+	line-height: 1.4;
+	text-align: center;
 }
 .rc-head__name {
-  font-size: 15px;
-  font-weight: 700;
+	font-size: 15px;
+	font-weight: 700;
 }
 .rc-title {
-  margin: 0 0 2.5mm;
-  font-size: 13px;
-  font-weight: 700;
-  text-align: center;
+	margin: 0 0 2.5mm;
+	font-size: 13px;
+	font-weight: 700;
+	text-align: center;
 }
 .rc-line {
-  display: flex;
-  justify-content: space-between;
-  gap: 4mm;
-  padding: 0.8mm 0;
-  font-size: 12px;
+	display: flex;
+	justify-content: space-between;
+	gap: 4mm;
+	padding: 0.8mm 0;
+	font-size: 12px;
 }
 .rc-line span:last-child {
-  font-weight: 600;
-  text-align: right;
+	font-weight: 600;
+	text-align: right;
 }
 .rc-line--strong {
-  padding: 1.5mm 0;
-  font-size: 16px;
-  font-weight: 700;
+	padding: 1.5mm 0;
+	font-size: 16px;
+	font-weight: 700;
 }
 .rc-rule {
-  margin: 3mm 0;
-  border: 0;
-  border-top: 1px dashed #000;
+	margin: 3mm 0;
+	border: 0;
+	border-top: 1px dashed #000;
 }
 .rc-foot {
-  text-align: center;
-  font-size: 12px;
+	text-align: center;
+	font-size: 12px;
 }
 .rc-foot__small {
-  margin-top: 1mm;
-  font-size: 10px;
+	margin-top: 1mm;
+	font-size: 10px;
 }

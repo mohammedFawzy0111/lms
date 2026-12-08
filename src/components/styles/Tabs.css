@@ -1,55 +1,55 @@
 .tabs-header {
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  flex-shrink: 0;
-  gap: var(--sp-1);
-  overflow-x: auto;
-  padding: 0;
-  scrollbar-width: none;
+	border-bottom: 1px solid var(--border);
+	display: flex;
+	flex-shrink: 0;
+	gap: var(--sp-1);
+	overflow-x: auto;
+	padding: 0;
+	scrollbar-width: none;
 }
 
 .tabs-header::-webkit-scrollbar {
-  display: none;
+	display: none;
 }
 
 .tab {
-  border: none;
-  outline: none;
-  background: none;
-  color: var(--text-secondary);
-  padding: var(--sp-3) var(--sp-2);
-  border-radius: var(--r-md) var(--r-md) 0 0;
-  font-size: 0.95rem;
-  font-weight: 500;
-  cursor: pointer;
-  border: none;
-  border-bottom: 2px solid transparent;
-  transition:
-    background-color var(--t-normal),
-    color var(--t-normal),
-    transform var(--t-fast);
+	border: none;
+	outline: none;
+	background: none;
+	color: var(--text-secondary);
+	padding: var(--sp-3) var(--sp-2);
+	border-radius: var(--r-md) var(--r-md) 0 0;
+	font-size: 0.95rem;
+	font-weight: 500;
+	cursor: pointer;
+	border: none;
+	border-bottom: 2px solid transparent;
+	transition:
+		background-color var(--t-normal),
+		color var(--t-normal),
+		transform var(--t-fast);
 }
 
 .tab:hover {
-  background: var(--bg-hover);
-  color: var(--text-primary);
+	background: var(--bg-hover);
+	color: var(--text-primary);
 }
 
 .tab:active {
-  transform: scale(0.97);
+	transform: scale(0.97);
 }
 
 .tab.active {
-  background: var(--bg-base);
-  font-weight: 600;
-  color: var(--accent);
-  border-color: var(--accent);
+	background: var(--bg-base);
+	font-weight: 600;
+	color: var(--accent);
+	border-color: var(--accent);
 }
 
 .tab-content {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-  margin-top: 1rem;
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	min-height: 0;
+	margin-top: 1rem;
 }

@@ -1,139 +1,168 @@
 .titlebar__search {
-  position:    relative;
-  flex:        1;
-  max-width:   380px;
-  margin:      0 var(--sp-4);
-  -webkit-app-region: no-drag;
+	position: relative;
+	flex: 1;
+	max-width: 380px;
+	margin: 0 var(--sp-4);
+	-webkit-app-region: no-drag;
 }
 
 .titlebar__search-icon {
-  position:   absolute;
-  left:       10px;
-  top:        50%;
-  transform:  translateY(-50%);
-  color:      var(--text-muted);
-  pointer-events: none;
+	position: absolute;
+	left: 10px;
+	top: 50%;
+	transform: translateY(-50%);
+	color: var(--text-muted);
+	pointer-events: none;
 }
 
 .titlebar__search-input {
-  width:         100%;
-  height:        26px;
-  padding:       0 var(--sp-3) 0 28px;
-  font-size:     12px;
-  font-family:   var(--font-sans);
-  background:    var(--bg-elevated);
-  border:        1px solid var(--border);
-  border-radius: var(--r-full);
-  color:         var(--text-primary);
-  outline:       none;
-  transition:    border-color var(--t-fast), background var(--t-normal);
+	width: 100%;
+	height: 26px;
+	padding: 0 var(--sp-3) 0 28px;
+	font-size: 12px;
+	font-family: var(--font-sans);
+	background: var(--bg-elevated);
+	border: 1px solid var(--border);
+	border-radius: var(--r-full);
+	color: var(--text-primary);
+	outline: none;
+	transition:
+		border-color var(--t-fast),
+		background var(--t-normal);
 }
-.titlebar__search-input::placeholder { color: var(--text-muted); }
-.titlebar__search-input:focus { border-color: var(--accent); }
+.titlebar__search-input::placeholder {
+	color: var(--text-muted);
+}
+.titlebar__search-input:focus {
+	border-color: var(--accent);
+}
 
 .titlebar__search-results {
-  position:      absolute;
-  top:           32px;
-  left:          0;
-  right:         0;
-  background:    var(--bg-surface);
-  border:        1px solid var(--border-strong);
-  border-radius: var(--r-md);
-  box-shadow:    var(--shadow-lg);
-  max-height:    360px;
-  overflow-y:    auto;
-  z-index:       200;
+	position: absolute;
+	top: 32px;
+	left: 0;
+	right: 0;
+	background: var(--bg-surface);
+	border: 1px solid var(--border-strong);
+	border-radius: var(--r-md);
+	box-shadow: var(--shadow-lg);
+	max-height: 360px;
+	overflow-y: auto;
+	z-index: 200;
 }
 
 .search-result-item {
-  display:     flex;
-  align-items: center;
-  gap:         var(--sp-3);
-  padding:     var(--sp-2) var(--sp-3);
-  cursor:      pointer;
-  transition:  background var(--t-fast);
+	display: flex;
+	align-items: center;
+	gap: var(--sp-3);
+	padding: var(--sp-2) var(--sp-3);
+	cursor: pointer;
+	transition: background var(--t-fast);
 }
-.search-result-item:hover { background: var(--bg-hover); }
+.search-result-item:hover {
+	background: var(--bg-hover);
+}
 
 .search-result-item__kind {
-  font-size:     9px;
-  font-weight:   700;
-  text-transform: uppercase;
-  color:         var(--accent);
-  background:    var(--accent-dim);
-  padding:       2px 6px;
-  border-radius: var(--r-sm);
-  flex-shrink:   0;
+	font-size: 9px;
+	font-weight: 700;
+	text-transform: uppercase;
+	color: var(--accent);
+	background: var(--accent-dim);
+	padding: 2px 6px;
+	border-radius: var(--r-sm);
+	flex-shrink: 0;
 }
 
-.search-result-item__body { display: flex; flex-direction: column; overflow: hidden; }
-.search-result-item__title { font-size: 12.5px; color: var(--text-primary); font-weight: 500; }
-.search-result-item__subtitle { font-size: 11px; color: var(--text-muted); }
+.search-result-item__body {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+.search-result-item__title {
+	font-size: 12.5px;
+	color: var(--text-primary);
+	font-weight: 500;
+}
+.search-result-item__subtitle {
+	font-size: 11px;
+	color: var(--text-muted);
+}
 
 .search-result-empty {
-  padding:    var(--sp-4);
-  text-align: center;
-  font-size:  12px;
-  color:      var(--text-muted);
+	padding: var(--sp-4);
+	text-align: center;
+	font-size: 12px;
+	color: var(--text-muted);
 }
 .titlebar {
-  height:          36px;
-  min-height:      36px;
-  background:      var(--titlebar-bg);
-  border-bottom:   1px solid var(--border);
-  display:         flex;
-  align-items:     center;
-  justify-content: space-between;
-  padding:         0 var(--sp-3) 0 var(--sp-4);
-  user-select:     none;
-  transition:      background var(--t-normal), border-color var(--t-normal);
-  flex-shrink:     0;
+	height: 36px;
+	min-height: 36px;
+	background: var(--titlebar-bg);
+	border-bottom: 1px solid var(--border);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0 var(--sp-3) 0 var(--sp-4);
+	user-select: none;
+	transition:
+		background var(--t-normal),
+		border-color var(--t-normal);
+	flex-shrink: 0;
 }
 
 .titlebar__left {
-  display:     flex;
-  align-items: center;
-  gap:         var(--sp-2);
-  flex:        1;
+	display: flex;
+	align-items: center;
+	gap: var(--sp-2);
+	flex: 1;
 }
 
 .titlebar__logo {
-  width:           22px;
-  height:          22px;
-  background:      var(--accent-dim);
-  border:          1px solid var(--accent);
-  border-radius:   var(--r-sm);
-  display:         flex;
-  align-items:     center;
-  justify-content: center;
-  color:           var(--accent);
-  flex-shrink:     0;
+	width: 22px;
+	height: 22px;
+	background: var(--accent-dim);
+	border: 1px solid var(--accent);
+	border-radius: var(--r-sm);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--accent);
+	flex-shrink: 0;
 }
 
 .titlebar__name {
-  font-size:   12px;
-  font-weight: 600;
-  color:       var(--text-secondary);
-  letter-spacing: 0.02em;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--text-secondary);
+	letter-spacing: 0.02em;
 }
 
 .titlebar__controls {
-  display: flex;
-  gap:     2px;
+	display: flex;
+	gap: 2px;
 }
 
 .titlebar__btn {
-  width:           30px;
-  height:          26px;
-  border:          none;
-  background:      transparent;
-  color:           var(--text-muted);
-  border-radius:   var(--r-sm);
-  display:         flex;
-  align-items:     center;
-  justify-content: center;
-  cursor:          pointer;
-  transition:      background var(--t-fast), color var(--t-fast);
+	width: 30px;
+	height: 26px;
+	border: none;
+	background: transparent;
+	color: var(--text-muted);
+	border-radius: var(--r-sm);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	transition:
+		background var(--t-fast),
+		color var(--t-fast);
 }
-.titlebar__btn:hover           { background: var(--bg-hover);   color: var(--text-primary); }
-.titlebar__btn--close:hover    { background: var(--danger);      color: white; }
+.titlebar__btn:hover {
+	background: var(--bg-hover);
+	color: var(--text-primary);
+}
+.titlebar__btn--close:hover {
+	background: var(--danger);
+	color: white;
+}

@@ -7,6 +7,7 @@
 Today a session is only a row in `sessions` that nothing ever checks. login() sets expires_at to 2099-01-01, logout() only sets is_active = 0, rows are never deleted, and the frontend trusts the session persisted in localStorage ("lms-auth") forever. No command verifies the session, so a stale or stolen session id keeps working and an admin cannot lock anyone out.
 
 Backend (auth.rs):
+
 1. login(): use a real expiry (e.g. datetime('now', '+8 hours')) instead of 2099. Delete expired rows (DELETE FROM sessions WHERE expires_at <= datetime('now') OR is_active = 0) at login and on startup.
 2. logout(): DELETE the session row instead of setting is_active = 0.
 3. change_password(): after the update, delete the user's other sessions (keep the current one if the caller passes its id, or delete all and force re-login).

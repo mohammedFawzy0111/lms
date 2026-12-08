@@ -1,73 +1,73 @@
 .dupe-warning {
-  background: var(--warning-dim);
-  border: 1px solid var(--warning);
-  border-radius: var(--r-md);
-  padding: var(--sp-3) var(--sp-4);
-  margin-bottom: var(--sp-4);
-  font-size: 12px;
-  color: var(--text-primary);
+	background: var(--warning-dim);
+	border: 1px solid var(--warning);
+	border-radius: var(--r-md);
+	padding: var(--sp-3) var(--sp-4);
+	margin-bottom: var(--sp-4);
+	font-size: 12px;
+	color: var(--text-primary);
 }
 
 .dupe-warning ul {
-  margin: var(--sp-2) 0 var(--sp-3) var(--sp-4);
-  color: var(--text-secondary);
+	margin: var(--sp-2) 0 var(--sp-3) var(--sp-4);
+	color: var(--text-secondary);
 }
 
 .dupe-warning__actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--sp-2);
+	display: flex;
+	justify-content: flex-end;
+	gap: var(--sp-2);
 }
 
 .detail-tabs {
-  display: flex;
-  gap: var(--sp-2);
-  margin-bottom: var(--sp-4);
-  border-bottom: 1px solid var(--border);
+	display: flex;
+	gap: var(--sp-2);
+	margin-bottom: var(--sp-4);
+	border-bottom: 1px solid var(--border);
 }
 
 .dupe-warning__hint {
-  margin: 4px 0 8px;
-  color: var(--text-secondary);
+	margin: 4px 0 8px;
+	color: var(--text-secondary);
 }
 
 .detail-tab {
-  padding: var(--sp-3) var(--sp-2);
-  background: none;
-  border: none;
-  border-bottom: 2px solid transparent;
-  color: var(--text-secondary);
-  font-family: var(--font-sans);
-  font-size: 13px;
-  cursor: pointer;
-  transition:
-    color var(--t-fast),
-    border-color var(--t-fast);
+	padding: var(--sp-3) var(--sp-2);
+	background: none;
+	border: none;
+	border-bottom: 2px solid transparent;
+	color: var(--text-secondary);
+	font-family: var(--font-sans);
+	font-size: 13px;
+	cursor: pointer;
+	transition:
+		color var(--t-fast),
+		border-color var(--t-fast);
 }
 
 .detail-tab:hover {
-  color: var(--text-primary);
+	color: var(--text-primary);
 }
 
 .detail-tab--active {
-  color: var(--accent);
-  border-color: var(--accent);
+	color: var(--accent);
+	border-color: var(--accent);
 }
 
 .visits-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: var(--sp-8) 0;
-  text-align: center;
-  color: var(--text-secondary);
-  font-size: 13px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: var(--sp-8) 0;
+	text-align: center;
+	color: var(--text-secondary);
+	font-size: 13px;
 }
 
 .visits-empty__sub {
-  font-size: 12px;
-  color: var(--text-muted);
-  margin-top: 4px;
-  max-width: 320px;
+	font-size: 12px;
+	color: var(--text-muted);
+	margin-top: 4px;
+	max-width: 320px;
 }

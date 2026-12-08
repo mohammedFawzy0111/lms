@@ -8,13 +8,14 @@ import { useAuthStore } from "../stores/authStore";
  * Redirects to the dashboard; Shell shows a short "no access" message.
  */
 export default function RequirePerm({
-  perm,
-  children,
+	perm,
+	children,
 }: {
-  perm: Permission;
-  children: ReactElement;
+	perm: Permission;
+	children: ReactElement;
 }) {
-  const role = useAuthStore((s) => s.session?.user.role);
-  if (!can(role, perm)) return <Navigate to="/" replace state={{ denied: true }} />;
-  return children;
+	const role = useAuthStore((s) => s.session?.user.role);
+	if (!can(role, perm))
+		return <Navigate to="/" replace state={{ denied: true }} />;
+	return children;
 }

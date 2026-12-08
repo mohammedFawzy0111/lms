@@ -11,38 +11,51 @@ import { WorkQueue } from "./dashboard/WorkQueue";
 import "./styles/Dashboard.css";
 
 const TODAY = () =>
-  new Date().toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+	new Date().toLocaleDateString("en-US", {
+		weekday: "long",
+		year: "numeric",
+		month: "long",
+		day: "numeric",
+	});
 
 export default function Dashboard() {
-  const user = useAuthStore((s) => s.session?.user);
-  const navigate = useNavigate();
-  const { stats, activity, pending, loading, error } = useDashboard();
+	const user = useAuthStore((s) => s.session?.user);
+	const navigate = useNavigate();
+	const { stats, activity, pending, loading, error } = useDashboard();
 
-  const queue = useMemo(() => groupQueue(pending), [pending]);
-  const urgentRequests = queue.filter((q) => q.urgent).length;
-  const truncated = !!stats && pending.length >= PENDING_FETCH_LIMIT && stats.pending_investigation > pending.length;
+	const queue = useMemo(() => groupQueue(pending), [pending]);
+	const urgentRequests = queue.filter((q) => q.urgent).length;
+	const truncated =
+		!!stats &&
+		pending.length >= PENDING_FETCH_LIMIT &&
+		stats.pending_investigation > pending.length;
 
-  return (
-    <Page
-      title="Dashboard"
-      subtitle={`Welcome back, ${user?.full_name ?? "User"}`}
-      actionBtn={<span className="page-date">{TODAY()}</span>}
-    >
-      <div className="dash">
-        {error && <div className="error">{error}</div>}
+	return (
+		<Page
+			title="Dashboard"
+			subtitle={`Welcome back, ${user?.full_name ?? "User"}`}
+			actionBtn={<span className="page-date">{TODAY()}</span>}
+		>
+			<div className="dash">
+				{error && <div className="error">{error}</div>}
 
-        <DayProgress stats={stats} loading={loading} urgentRequests={urgentRequests} urgentIsPartial={truncated} />
+				<DayProgress
+					stats={stats}
+					loading={loading}
+					urgentRequests={urgentRequests}
+					urgentIsPartial={truncated}
+				/>
 
-        <div className="dash__grid">
-          <WorkQueue
-            items={queue}
-            loading={loading}
-            onOpen={(id) => navigate(`/results/${id}`)}
-            onViewAll={() => navigate("/requests")}
-          />
-          <ActivityFeed entries={activity} loading={loading} />
-        </div>
-      </div>
-    </Page>
-  );
+				<div className="dash__grid">
+					<WorkQueue
+						items={queue}
+						loading={loading}
+						onOpen={(id) => navigate(`/results/${id}`)}
+						onViewAll={() => navigate("/requests")}
+					/>
+					<ActivityFeed entries={activity} loading={loading} />
+				</div>
+			</div>
+		</Page>
+	);
 }

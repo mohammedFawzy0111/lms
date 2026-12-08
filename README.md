@@ -21,17 +21,17 @@ A fast, offline-first desktop app for running a small clinical laboratory: regis
 
 ## Screenshots
 
-| | |
-|---|---|
-| ![Requests](docs/screenshots/requests.png) | ![Results entry](docs/screenshots/results.png) |
-| ![Patients](docs/screenshots/patients.png) | ![Billing](docs/screenshots/billing.png) |
+|                                                        |                                                |
+| ------------------------------------------------------ | ---------------------------------------------- |
+| ![Requests](docs/screenshots/requests.png)             | ![Results entry](docs/screenshots/results.png) |
+| ![Patients](docs/screenshots/patients.png)             | ![Billing](docs/screenshots/billing.png)       |
 | ![Investigations](docs/screenshots/investigations.png) | ![Printed report](docs/screenshots/report.png) |
 
 Light theme:
 
 ![Dashboard, light](docs/screenshots/dashboard-light.png)
 
-*The screenshots use fictional demo data.*
+_The screenshots use fictional demo data._
 
 ## Install
 
@@ -48,12 +48,12 @@ Sign in with username `admin` and password `admin`, then **change the password i
 
 ## Tech stack
 
-| Layer | Tools |
-|---|---|
-| Shell | [Tauri 2](https://tauri.app) |
-| Backend | Rust, SQLite (rusqlite, FTS5) |
-| Frontend | React, TypeScript, Zustand, React Router (HashRouter), Vite |
-| Tooling | pnpm, [tatr](https://github.com/) task tracker, GitHub Actions |
+| Layer    | Tools                                                          |
+| -------- | -------------------------------------------------------------- |
+| Shell    | [Tauri 2](https://tauri.app)                                   |
+| Backend  | Rust, SQLite (rusqlite, FTS5)                                  |
+| Frontend | React, TypeScript, Zustand, React Router (HashRouter), Vite    |
+| Tooling  | pnpm, [tatr](https://github.com/) task tracker, GitHub Actions |
 
 ## Build from source
 

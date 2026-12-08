@@ -401,7 +401,7 @@ pub fn cmd_delete_patient(
     id: String,
 ) -> ApiResult<bool> {
     let conn = state.db.lock().unwrap();
-    let actor = authorize!(conn, session_id, auth::FRONT_DESK);
+    let actor = authorize!(conn, session_id, auth::ADMIN);
     match patients::delete_patient(&conn, &id, &actor.id) {
         Ok(_) => ApiResult::ok(true),
         Err(e) => ApiResult::err(e.to_string()),
@@ -1151,7 +1151,9 @@ pub fn cmd_global_search(
     session_id: String,
 ) -> ApiResult<Vec<SearchResult>> {
     let conn = state.db.lock().unwrap();
-    let _ = authorize!(conn, session_id, auth::ANY);
+
+    let actor = authorize!(conn, session_id, auth::ANY);
+    let sees_billing = auth::FRONT_DESK.contains(&actor.role.as_str());
 
     let Some(m) = crate::search::to_match(&query) else {
         return ApiResult::ok(vec![]);
@@ -1182,6 +1184,11 @@ pub fn cmd_global_search(
         Ok(v) => v,
         Err(e) => return ApiResult::err(e.to_string()),
     };
+
+    let results: Vec<SearchResult> = results
+        .into_iter()
+        .filter(|r| sees_billing || !matches!(r.kind.as_str(), "invoice" | "receipt"))
+        .collect();
 
     ApiResult::ok(results)
 }

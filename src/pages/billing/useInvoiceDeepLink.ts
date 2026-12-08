@@ -8,37 +8,40 @@ import type { InvoiceDetail } from "./types";
  * (the ref also stops React StrictMode's double effect from creating two invoices).
  */
 export function useInvoiceDeepLink(
-  requestId: string | null,
-  onOpen: (invoiceId: string) => void,
-  onCreated: () => void,
-  onError: (msg: string) => void,
+	requestId: string | null,
+	onOpen: (invoiceId: string) => void,
+	onCreated: () => void,
+	onError: (msg: string) => void,
 ) {
-  const handled = useRef<string | null>(null);
+	const handled = useRef<string | null>(null);
 
-  useEffect(() => {
-    if (!requestId || handled.current === requestId) return;
-    handled.current = requestId;
+	useEffect(() => {
+		if (!requestId || handled.current === requestId) return;
+		handled.current = requestId;
 
-    (async () => {
-      try {
-        const existing = await api<string | null>("cmd_get_invoice_by_request", { requestId });
-        if (existing) return onOpen(existing);
+		(async () => {
+			try {
+				const existing = await api<string | null>(
+					"cmd_get_invoice_by_request",
+					{ requestId },
+				);
+				if (existing) return onOpen(existing);
 
-        const created = await api<InvoiceDetail>("cmd_create_invoice", {
-          invoice: {
-            request_id: requestId,
-            discount_type: "fixed",
-            discount_value: 0,
-            tax_percent: 0,
-            additional_fees: 0,
-            notes: null,
-          },
-        });
-        onOpen(created.invoice.id);
-        onCreated();
-      } catch (e) {
-        onError(errMsg(e));
-      }
-    })();
-  }, [requestId, onOpen, onCreated, onError]);
+				const created = await api<InvoiceDetail>("cmd_create_invoice", {
+					invoice: {
+						request_id: requestId,
+						discount_type: "fixed",
+						discount_value: 0,
+						tax_percent: 0,
+						additional_fees: 0,
+						notes: null,
+					},
+				});
+				onOpen(created.invoice.id);
+				onCreated();
+			} catch (e) {
+				onError(errMsg(e));
+			}
+		})();
+	}, [requestId, onOpen, onCreated, onError]);
 }
