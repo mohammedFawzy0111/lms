@@ -17,6 +17,7 @@ mod devseed;
 use rusqlite::Connection;
 use std::sync::{Arc, Mutex};
 use tauri::Manager;
+use tracing_appender::rolling::{RollingFileAppender, Rotation};
 
 pub struct AppState {
     pub db: Arc<Mutex<Connection>>,
@@ -31,30 +32,44 @@ pub fn run() {
             // ---- logging: app log dir (never a compile-time path) ----
             let log_dir = app.path().app_log_dir().expect("could not resolve log directory");
             let _ = std::fs::create_dir_all(&log_dir);
-            let log_path = log_dir.join("lms.log");
 
             let default_level = if cfg!(debug_assertions) { "debug" } else { "info" };
             let filter = tracing_subscriber::EnvFilter::try_from_default_env()
                 .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new(default_level));
 
-            match std::fs::File::create(&log_path) {
-                Ok(file) => {
-                    let _ = tracing_subscriber::fmt()
-                        .with_writer(file)
-                        .with_ansi(false)
-                        .with_env_filter(filter)
-                        .try_init();
+            match RollingFileAppender::builder()
+                .rotation(Rotation::DAILY)
+                .filename_prefix("lms")
+                .filename_suffix("log")
+                .max_log_files(7)
+                .build(&log_dir) {
+                    Ok(writer) => {
+                        let _ = tracing_subscriber::fmt()
+                            .with_writer(writer)
+                            .with_ansi(false)
+                            .with_env_filter(filter)
+                            .try_init();
+                    }
+
+                    Err(e) => {
+                        // never abort because logging failed; fall back to stderr
+                        let _ = tracing_subscriber::fmt().with_env_filter(filter).try_init();
+                        eprintln!("could not create log files in {:?}: {}", log_dir, e);
+                    }
                 }
-                Err(e) => {
-                    // never abort because logging failed; fall back to stderr
-                    let _ = tracing_subscriber::fmt().with_env_filter(filter).try_init();
-                    eprintln!("could not create log file {:?}: {}", log_path, e);
-                }
-            }
+
+            // Panics (release builds abort) must reach the log before the process dies.
+            let prev_hook = std::panic::take_hook();
+            std::panic::set_hook(Box::new(move |info| {
+                let bt = std::backtrace::Backtrace::force_capture();
+                tracing::error!("PANIC: {info}\n{bt}");
+                prev_hook(info);
+            }));
+
             tracing::info!(
                 "=== LMS {} starting, logging to {:?} ===",
                 env!("CARGO_PKG_VERSION"),
-                log_path
+                log_dir
             );
 
             let data_dir = app.path().app_data_dir().expect("could not resolve app data directory");
@@ -210,6 +225,8 @@ pub fn run() {
             commands::cmd_list_backups,
             commands::cmd_verify_backup,
             commands::cmd_restore_backup,
+            commands::cmd_get_app_info,
+            commands::cmd_open_log_folder,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

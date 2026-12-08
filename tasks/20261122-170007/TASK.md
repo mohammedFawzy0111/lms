@@ -1,6 +1,6 @@
 # Log to a file and show version/paths in the app
 
-- STATUS: OPEN
+- STATUS: CLOSED
 - PRIORITY: 70
 - TAGS: diagnostics,release
 

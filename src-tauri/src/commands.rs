@@ -14,6 +14,15 @@ use std::path::PathBuf;
 use tauri::Manager;
 use tauri::State;
 
+#[derive(Debug, Serialize)]
+pub struct AppInfo {
+    pub version: String,
+    pub os: String,
+    pub data_dir: String,
+    pub db_path: String,
+    pub log_dir: String,
+}
+
 #[derive(Serialize)]
 pub struct ApiResult<T: Serialize> {
     pub ok: bool,
@@ -1191,4 +1200,49 @@ pub fn cmd_global_search(
         .collect();
 
     ApiResult::ok(results)
+}
+
+#[tauri::command]
+pub fn cmd_get_app_info(
+    app: tauri::AppHandle,
+    state: State<AppState>,
+    session_id: String,
+) -> ApiResult<AppInfo> {
+    let conn = state.db.lock().unwrap();
+    let _ = authorize!(conn, session_id, auth::ANY);
+    let data_dir = match app.path().app_data_dir() {
+        Ok(d) => d,
+        Err(e) => return ApiResult::err(e.to_string()),
+    };
+    let log_dir = match app.path().app_log_dir() {
+        Ok(d) => d,
+        Err(e) => return ApiResult::err(e.to_string()),
+    };
+    ApiResult::ok(AppInfo {
+        version: env!("CARGO_PKG_VERSION").to_string(),
+        os: format!("{} {}", std::env::consts::OS, std::env::consts::ARCH),
+        db_path: data_dir.join("lms.db").to_string_lossy().into_owned(),
+        data_dir: data_dir.to_string_lossy().into_owned(),
+        log_dir: log_dir.to_string_lossy().into_owned(),
+    })
+}
+
+#[tauri::command]
+pub fn cmd_open_log_folder(
+    app: tauri::AppHandle,
+    state: State<AppState>,
+    session_id: String,
+) -> ApiResult<bool> {
+    use tauri_plugin_opener::OpenerExt;
+    let conn = state.db.lock().unwrap();
+    let _ = authorize!(conn, session_id, auth::ADMIN);
+    let dir = match app.path().app_log_dir() {
+        Ok(d) => d,
+        Err(e) => return ApiResult::err(e.to_string()),
+    };
+    let _ = std::fs::create_dir_all(&dir);
+    match app.opener().open_path(dir.to_string_lossy().to_string(), None::<&str>) {
+        Ok(_) => ApiResult::ok(true),
+        Err(e) => ApiResult::err(e.to_string()),
+    }
 }
