@@ -273,12 +273,12 @@ pub fn list_requests(
 
     let requests: Vec<LabRequest> = match (status, search) {
         (Some(s), Some(q)) => {
-            let pattern = format!("%{}%", q.trim());
+            let pattern = format!("%{}%", crate::search::normalize(q.trim()));
             stmt.query_map(params![s, pattern], row_mapper)?
         },
         (Some(s), None) => stmt.query_map(params![s], row_mapper)?,
         (None, Some(q)) => {
-            let pattern = format!("%{}%", q.trim());
+            let pattern = format!("%{}%", crate::search::normalize(q.trim()));
             stmt.query_map(params![pattern], row_mapper)?
         },
         (None, None) => stmt.query_map([], row_mapper)?,

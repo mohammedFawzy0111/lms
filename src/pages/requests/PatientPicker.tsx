@@ -45,7 +45,7 @@ export function PatientPicker({ selected, onSelect }: Props) {
       {selected ? (
         <div className="selected-patient">
           <span>
-            {<span dir="auto">selected.full_name</span>}{" "}
+            {<span dir="auto">{selected.full_name}</span>}{" "}
             <span className="cell-id">({selected.patient_no})</span>
           </span>
           <button className="action-btn" onClick={() => onSelect(null)}>
@@ -69,7 +69,7 @@ export function PatientPicker({ selected, onSelect }: Props) {
                   className="patient-results__item"
                   onClick={() => choose(p)}
                 >
-                  {<span dir="auto">p.full_name</span>}{" "}
+                  {<span dir="auto">{p.full_name}</span>}{" "}
                   <span className="cell-id">({p.patient_no})</span>
                 </div>
               ))}

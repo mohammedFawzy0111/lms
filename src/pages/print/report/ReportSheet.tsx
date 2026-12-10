@@ -86,7 +86,7 @@ export function ReportSheet({ data, mode, margins, printedAt }: Props) {
               <dl className="rp-meta">
                 <Row
                   label="Patient"
-                  value={<span dir="auto">view.patient_name</span>}
+                  value={<span dir="auto">{view.patient_name}</span>}
                 />
                 <Row label="Patient ID" value={view.patient_no} />
                 <Row label="Age / sex" value={`${age} / ${sex}`} />
@@ -141,8 +141,8 @@ export function ReportSheet({ data, mode, margins, printedAt }: Props) {
         <tfoot>
           <tr>
             <td className="rp-runfoot">
-              {<span dir="auto">view.patient_name</span>} · {view.patient_no} ·{" "}
-              {view.request_no}
+              {<span dir="auto">{view.patient_name}</span>} · {view.patient_no}{" "}
+              · {view.request_no}
             </td>
           </tr>
         </tfoot>

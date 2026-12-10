@@ -140,7 +140,8 @@ export function InvoiceDetailModal({ invoiceId, onClose, onChanged }: Props) {
       onClose={onClose}
       title={
         <>
-          {invoice.invoice_no} — {<span dir="auto">invoice.patient_name</span>}{" "}
+          {invoice.invoice_no} —{" "}
+          {<span dir="auto">{invoice.patient_name}</span>}{" "}
           <span className="cell-id">({invoice.patient_no})</span>
         </>
       }

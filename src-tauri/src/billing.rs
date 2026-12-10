@@ -361,12 +361,12 @@ pub fn list_invoices(
 
     let invoices: Vec<Invoice> = match (status, search) {
         (Some(s), Some(q)) => {
-            let p = format!("%{}%", q.trim());
+            let p = format!("%{}%", crate::search::normalize(q.trim()));
             stmt.query_map(params![s, p], mapper)?
         },
         (Some(s), None) => stmt.query_map(params![s], mapper)?,
         (None, Some(q)) => {
-            let p = format!("%{}%", q.trim());
+            let p = format!("%{}%", crate::search::normalize(q.trim()));
             stmt.query_map(params![p], mapper)?
         },
         (None, None) => stmt.query_map([], mapper)?,

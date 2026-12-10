@@ -23,7 +23,7 @@ export function PatientDetailModal({
       onClose={onClose}
       title={
         <>
-          {<span dir="auto">patient.full_name</span>}{" "}
+          {<span dir="auto">{patient.full_name}</span>}{" "}
           <span className="cell-id">· {patient.patient_no}</span>
         </>
       }

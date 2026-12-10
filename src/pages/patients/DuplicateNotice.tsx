@@ -20,7 +20,8 @@ export function DuplicateNotice({ matches, onCancel, onContinue }: Props) {
       <ul>
         {matches.map((d) => (
           <li key={d.patient_id}>
-            {<span dir="auto">d.full_name</span>} ({d.patient_no}) — matched on{" "}
+            {<span dir="auto">{d.full_name}</span>} ({d.patient_no}) — matched
+            on{" "}
             {d.matched_on === "phone"
               ? "same phone number"
               : "same name & date of birth"}
