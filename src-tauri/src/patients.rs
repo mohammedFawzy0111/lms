@@ -84,7 +84,7 @@ pub fn check_dublicates(
     if let Some(phone) = phone {
         if !phone.trim().is_empty() {
             let mut stmt =
-                conn.prepare("SELECT id, patient_no, full_name FROM patients WHERE phone = ?1")?;
+                conn.prepare("SELECT id, patient_no, full_name FROM patients WHERE norm_ar(phone) = norm_ar(?1)")?;
             let rows = stmt.query_map(params![phone], |row| {
                 Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?, row.get::<_, String>(2)?))
             })?;
@@ -105,7 +105,7 @@ pub fn check_dublicates(
     if let Some(dob) = dob {
         if !dob.trim().is_empty() {
             let mut stmt =
-                conn.prepare("SELECT id, patient_no, full_name FROM patients WHERE full_name = ?1 COLLATE NOCASE AND date_of_birth = ?2")?;
+                conn.prepare("SELECT id, patient_no, full_name FROM patients WHERE norm_ar(full_name) = norm_ar(?1) AND date_of_birth = ?2")?;
             let rows = stmt.query_map(params![full_name, dob], |row| {
                 Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?, row.get::<_, String>(2)?))
             })?;
@@ -217,9 +217,9 @@ pub fn delete_patient(conn: &Connection, id: &str, actor_id: &str) -> Result<()>
 }
 
 pub fn search_patients(conn: &Connection, query: &str, limit: i64) -> Result<Vec<Patient>> {
-    let pattern = format!("%{}%", query.trim());
+    let pattern = format!("%{}%", crate::search::normalize(query.trim()));
     let sql = format!(
-        "SELECT {} FROM patients WHERE full_name LIKE ?1 COLLATE NOCASE OR patient_no LIKE ?1 OR phone LIKE ?1 ORDER BY created_at DESC LIMIT ?2",
+        "SELECT {} FROM patients WHERE norm_ar(full_name) LIKE ?1 OR patient_no LIKE ?1 OR norm_ar(phone) LIKE ?1 ORDER BY created_at DESC LIMIT ?2",
         PATIENT_COLUMN
     );
     let mut stmt = conn.prepare(&sql)?;

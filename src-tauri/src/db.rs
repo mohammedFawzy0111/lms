@@ -2,6 +2,7 @@ use crate::search;
 use anyhow::{Context, Result};
 use rusqlite::Connection;
 use std::path::Path;
+use rusqlite::functions::FunctionFlags;
 
 /// Baseline schema (version 1). Edit freely during development; freeze it at release.
 const SCHEMA: &str = include_str!("schema.sql");
@@ -23,6 +24,16 @@ pub fn open_and_migrate(path: &Path) -> Result<Connection> {
 
     let conn =
         Connection::open(path).with_context(|| format!("Failed to open database at {:?}", path))?;
+
+    conn.create_scalar_function(
+        "norm_ar",
+        1,
+        FunctionFlags::SQLITE_UTF8 | FunctionFlags::SQLITE_DETERMINISTIC,
+        |ctx| {
+            let s: Option<String> = ctx.get(0)?;
+            Ok(s.map(|s| crate::search::normalize(&s)))
+        },
+    )?;
 
     conn.execute_batch(
         "

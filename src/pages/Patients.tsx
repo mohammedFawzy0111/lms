@@ -10,76 +10,77 @@ import { usePatientList } from "./patients/usePatientList";
 import "./styles/Patients.css";
 
 export default function Patients() {
-	const { patients, loading, error, setError, load, reload } = usePatientList();
+  const { patients, loading, error, setError, load, reload } = usePatientList();
 
-	const [query, setQuery] = useState("");
-	const [form, setForm] = useState<Patient | "new" | null>(null);
-	const [detail, setDetail] = useState<Patient | null>(null);
+  const [query, setQuery] = useState("");
+  const [form, setForm] = useState<Patient | "new" | null>(null);
+  const [detail, setDetail] = useState<Patient | null>(null);
 
-	const can = useCan();
+  const can = useCan();
 
-	// Debounced fetch whenever the query changes (also runs on first mount).
-	useEffect(() => {
-		const t = setTimeout(() => load(query), 250);
-		return () => clearTimeout(t);
-	}, [query, load]);
+  // Debounced fetch whenever the query changes (also runs on first mount).
+  useEffect(() => {
+    const t = setTimeout(() => load(query), 250);
+    return () => clearTimeout(t);
+  }, [query, load]);
 
-	async function handleDelete(p: Patient) {
-		if (
-			!confirm(
-				`Delete patient ${p.full_name} (${p.patient_no})? This cannot be undone.`,
-			)
-		)
-			return;
-		try {
-			await api("cmd_delete_patient", { id: p.id });
-			reload();
-		} catch (e) {
-			setError(errMsg(e));
-		}
-	}
+  async function handleDelete(p: Patient) {
+    if (
+      !confirm(
+        `Delete patient ${p.full_name} (${p.patient_no})? This cannot be undone.`,
+      )
+    )
+      return;
+    try {
+      await api("cmd_delete_patient", { id: p.id });
+      reload();
+    } catch (e) {
+      setError(errMsg(e));
+    }
+  }
 
-	return (
-		<Page
-			title="Patients"
-			subtitle={`${patients.length} patient${patients.length !== 1 ? "s" : ""}`}
-			actionBtn={
-				can("patient.write") ? (
-					<button className="save-btn" onClick={() => setForm("new")}>
-						+ New Patient
-					</button>
-				) : undefined
-			}
-		>
-			<div className="toolbar">
-				<input
-					className="field__input search"
-					placeholder="Search by name, patient ID, or phone..."
-					value={query}
-					onChange={(e) => setQuery(e.target.value)}
-				/>
-			</div>
+  return (
+    <Page
+      title="Patients"
+      subtitle={`${patients.length} patient${patients.length !== 1 ? "s" : ""}`}
+      actionBtn={
+        can("patient.write") ? (
+          <button className="save-btn" onClick={() => setForm("new")}>
+            + New Patient
+          </button>
+        ) : undefined
+      }
+    >
+      <div className="toolbar">
+        <input
+          className="field__input search"
+          placeholder="Search by name, patient ID, or phone..."
+          value={query}
+          dir="auto"
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </div>
 
-			{error && <div className="error">{error}</div>}
+      {error && <div className="error">{error}</div>}
 
-			<PatientsTable
-				rows={patients}
-				loading={loading}
-				onView={setDetail}
-				onEdit={setForm}
-				onDelete={handleDelete}
-			/>
+      <PatientsTable
+        rows={patients}
+        loading={loading}
+        onView={setDetail}
+        onEdit={setForm}
+        onDelete={handleDelete}
+      />
 
-			{form && (
-				<PatientFormModal
-					patient={form === "new" ? null : form}
-					onClose={() => setForm(null)}
-					onSaved={reload}
-				/>
-			)}
-			{detail && (
-				<PatientDetailModal patient={detail} onClose={() => setDetail(null)} />
-			)}
-		</Page>
-	);
+      {form && (
+        <PatientFormModal
+          patient={form === "new" ? null : form}
+          onClose={() => setForm(null)}
+          onSaved={reload}
+        />
+      )}
+      {detail && (
+        <PatientDetailModal patient={detail} onClose={() => setDetail(null)} />
+      )}
+    </Page>
+  );
 }

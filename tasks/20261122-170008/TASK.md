@@ -1,6 +1,6 @@
 # Arabic names and text
 
-- STATUS: OPEN
+- STATUS: CLOSED
 - PRIORITY: 60
 - TAGS: ux,i18n
 
