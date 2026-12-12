@@ -69,6 +69,11 @@ pub fn seed_if_empty(conn: &Connection) -> Result<()> {
         ));
     }
 
+    // LMS_SEED=big: a large, realistic-sized database for performance work (task 45).
+    if std::env::var("LMS_SEED").as_deref() == Ok("big") {
+        return seed_big(conn, &admin_id, &investigations);
+    }
+
     for (i, (name, gender, dob, phone)) in PATIENTS.iter().enumerate() {
         let patient = patients::create_patient(
             conn,
@@ -228,5 +233,117 @@ fn invoice_and_pay(conn: &Connection, request_id: &str, full: bool, actor_id: &s
         },
         actor_id,
     )?;
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------------------
+// LMS_SEED=big: 5,000 patients and 15,000 requests through the real create/save functions.
+// ---------------------------------------------------------------------------------------
+
+const FIRST_EN: &[&str] = &[
+    "Ahmed", "Mohamed", "Mahmoud", "Omar", "Youssef", "Karim", "Tarek", "Hassan", "Khaled",
+    "Mostafa", "Ali", "Ibrahim", "Mona", "Salma", "Nour", "Hana", "Dina", "Fatma", "Aya",
+    "Mariam", "Sara", "Laila", "Rana", "Heba",
+];
+const LAST_EN: &[&str] = &[
+    "Hassan", "Ibrahim", "Adel", "Farouk", "Samir", "Nabil", "Ashraf", "Mostafa", "Khaled",
+    "El-Sayed", "Abdelrahman", "Fawzy", "Salah", "Mansour", "Gamal", "Hamdy", "Zaki",
+];
+const FIRST_AR: &[&str] = &[
+    "أحمد", "محمد", "محمود", "عمر", "يوسف", "كريم", "طارق", "حسن", "خالد", "مصطفى", "علي",
+    "إبراهيم", "منى", "سلمى", "نور", "هنا", "دينا", "فاطمة", "آية", "مريم", "سارة", "ليلى",
+];
+const LAST_AR: &[&str] = &[
+    "حسن", "إبراهيم", "عادل", "فاروق", "سمير", "نبيل", "أشرف", "مصطفى", "خالد", "السيد",
+    "عبد الرحمن", "فوزي", "صلاح", "منصور", "جمال", "حمدي", "زكي",
+];
+
+fn seed_big(conn: &Connection, admin_id: &str, investigations: &[String]) -> Result<()> {
+    const PATIENT_COUNT: usize = 5_000;
+    const REQUEST_COUNT: usize = 15_000;
+    let started = std::time::Instant::now();
+
+    // The seed is throwaway data in a wiped debug database: skip fsync per statement.
+    conn.execute_batch("PRAGMA synchronous = OFF;")?;
+
+    let mut patient_ids: Vec<(String, &'static str)> = Vec::with_capacity(PATIENT_COUNT);
+    for i in 0..PATIENT_COUNT {
+        let arabic = i % 4 == 0; // a quarter of the patients have Arabic names
+        let (first, last, second) = if arabic {
+            (
+                FIRST_AR[(i / 4) % FIRST_AR.len()],
+                LAST_AR[(i / 7) % LAST_AR.len()],
+                LAST_AR[(i / 3) % LAST_AR.len()],
+            )
+        } else {
+            (
+                FIRST_EN[(i / 2) % FIRST_EN.len()],
+                LAST_EN[(i / 7) % LAST_EN.len()],
+                LAST_EN[(i / 3) % LAST_EN.len()],
+            )
+        };
+        let gender: &'static str = if (i / 5) % 2 == 0 { "male" } else { "female" };
+        let year = 1940 + (i * 13) % 83;
+        let month = 1 + (i * 7) % 12;
+        let day = 1 + (i * 11) % 28;
+        let patient = patients::create_patient(
+            conn,
+            patients::NewPatient {
+                full_name: format!("{first} {last} {second}"),
+                date_of_birth: Some(format!("{year}-{month:02}-{day:02}")),
+                age_override: None,
+                gender: Some(gender.to_string()),
+                phone: Some(format!("010{:08}", 10_000_000 + i * 7919 % 89_999_999)),
+                address: Some("Bulk address".into()),
+                email: None,
+                referring_physician: if i % 9 == 0 { Some("Dr. Bulk".into()) } else { None },
+                notes: None,
+            },
+            admin_id,
+        )
+        .with_context(|| format!("big seed: patient {i}"))?;
+        patient_ids.push((patient.id, gender));
+    }
+    eprintln!("[devseed] big: {PATIENT_COUNT} patients in {:?}", started.elapsed());
+
+    for n in 0..REQUEST_COUNT {
+        // Patients get a skewed number of visits: lower indexes come back more often.
+        let (patient_id, gender) = &patient_ids[(n * n / 7 + n) % PATIENT_COUNT];
+        let start = (n * 5) % (investigations.len() - 5);
+        let ids = investigations[start..start + 3 + n % 3].to_vec();
+        let req = requests::create_request(
+            conn,
+            requests::NewRequest {
+                patient_id: patient_id.clone(),
+                investigation_ids: ids,
+                priority: if n % 4 == 0 { "urgent".into() } else { "normal".into() },
+                collection_date: None,
+                due_date: None,
+                notes: None,
+            },
+            admin_id,
+        )
+        .with_context(|| format!("big seed: request {n}"))?;
+        // Same state spread as the small seed; every 5th request is left pending.
+        match n % 5 {
+            0 => {}
+            1 => enter_results(conn, &req, gender, true, false, admin_id)?,
+            2 => finish(conn, &req, gender, n % 2 == 0, admin_id)?,
+            3 => {
+                finish(conn, &req, gender, false, admin_id)?;
+                invoice_and_pay(conn, &req.id, true, admin_id)?;
+            }
+            _ => {
+                finish(conn, &req, gender, n % 2 == 1, admin_id)?;
+                invoice_and_pay(conn, &req.id, false, admin_id)?;
+            }
+        }
+        if n % 3000 == 2999 {
+            eprintln!("[devseed] big: {} requests in {:?}", n + 1, started.elapsed());
+        }
+    }
+
+    conn.execute_batch("PRAGMA synchronous = FULL;")?;
+    eprintln!("[devseed] big seed done in {:?}", started.elapsed());
     Ok(())
 }

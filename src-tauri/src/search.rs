@@ -24,22 +24,21 @@ fn clear(conn: &Connection, kind: &str, id: &str) -> Result<()> {
     Ok(())
 }
 
-pub fn index_patient(conn: &Connection, id: &str) -> Result<()> {
-    clear(conn, "patient", id)?;
-    conn.execute(
+// The INSERT ... SELECT statements are shared by the one-row indexers below and by the
+// set-based `rebuild`: `filter` is either "WHERE ... = ?1" (one row) or "" (every row).
+
+fn patient_sql(filter: &str) -> String {
+    format!(
         "INSERT INTO search_index (kind, ref_id, title, subtitle, body)
          SELECT 'patient', id, full_name,
                 patient_no || COALESCE(' · ' || phone, ''),
                 norm_ar(full_name || ' ' || patient_no || ' ' || COALESCE(phone, ''))
-         FROM patients WHERE id = ?1",
-        params![id],
-    )?;
-    Ok(())
+         FROM patients {filter}"
+    )
 }
 
-pub fn index_request(conn: &Connection, id: &str) -> Result<()> {
-    clear(conn, "request", id)?;
-    conn.execute(
+fn request_sql(filter: &str) -> String {
+    format!(
         "INSERT INTO search_index (kind, ref_id, title, subtitle, body)
          SELECT 'request', r.id, r.request_no, p.full_name,
                 norm_ar(
@@ -49,16 +48,12 @@ pub fn index_request(conn: &Connection, id: &str) -> Result<()> {
                               JOIN investigations i ON i.id = li.investigation_id
                               WHERE li.request_id = r.id), '')
                 )
-         FROM lab_requests r JOIN patients p ON p.id = r.patient_id
-         WHERE r.id = ?1",
-        params![id],
-    )?;
-    Ok(())
+         FROM lab_requests r JOIN patients p ON p.id = r.patient_id {filter}"
+    )
 }
 
-pub fn index_invoice(conn: &Connection, id: &str) -> Result<()> {
-    clear(conn, "invoice", id)?;
-    conn.execute(
+fn invoice_sql(filter: &str) -> String {
+    format!(
         "INSERT INTO search_index (kind, ref_id, title, subtitle, body)
          SELECT 'invoice', v.id, v.invoice_no, p.full_name,
                 norm_ar(
@@ -68,32 +63,38 @@ pub fn index_invoice(conn: &Connection, id: &str) -> Result<()> {
                 )
          FROM invoices v
          JOIN lab_requests r ON r.id = v.request_id
-         JOIN patients p ON p.id = r.patient_id
-         WHERE v.id = ?1",
-        params![id],
-    )?;
+         JOIN patients p ON p.id = r.patient_id {filter}"
+    )
+}
+
+pub fn index_patient(conn: &Connection, id: &str) -> Result<()> {
+    clear(conn, "patient", id)?;
+    conn.execute(&patient_sql("WHERE id = ?1"), params![id])?;
     Ok(())
 }
 
+pub fn index_request(conn: &Connection, id: &str) -> Result<()> {
+    clear(conn, "request", id)?;
+    conn.execute(&request_sql("WHERE r.id = ?1"), params![id])?;
+    Ok(())
+}
+
+pub fn index_invoice(conn: &Connection, id: &str) -> Result<()> {
+    clear(conn, "invoice", id)?;
+    conn.execute(&invoice_sql("WHERE v.id = ?1"), params![id])?;
+    Ok(())
+}
+
+/// Rebuild the whole index. One transaction and three set-based statements: the old
+/// per-row version called `clear` (a full scan of the FTS table, because `ref_id` is
+/// UNINDEXED) once per row, which made start-up quadratic in the amount of data.
 pub fn rebuild(conn: &Connection) -> Result<()> {
-    conn.execute("DELETE FROM search_index", [])?;
-    for (kind, sql) in [
-        ("patient", "SELECT id FROM patients"),
-        ("request", "SELECT id FROM lab_requests"),
-        ("invoice", "SELECT id FROM invoices"),
-    ] {
-        let ids: Vec<String> = conn
-            .prepare(sql)?
-            .query_map([], |r| r.get(0))?
-            .collect::<std::result::Result<_, _>>()?;
-        for id in ids {
-            match kind {
-                "patient" => index_patient(conn, &id)?,
-                "request" => index_request(conn, &id)?,
-                _ => index_invoice(conn, &id)?,
-            }
-        }
-    }
+    let tx = conn.unchecked_transaction()?;
+    tx.execute("DELETE FROM search_index", [])?;
+    tx.execute(&patient_sql(""), [])?;
+    tx.execute(&request_sql(""), [])?;
+    tx.execute(&invoice_sql(""), [])?;
+    tx.commit()?;
     Ok(())
 }
 

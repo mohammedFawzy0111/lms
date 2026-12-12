@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from "react";
+import { PAGE_SIZE } from "../../components/ui/ShowMore";
 import { api, errMsg } from "../../lib/api";
 import type { LabRequest } from "./types";
 
@@ -10,11 +11,14 @@ export function useRequestList() {
 	const [requests, setRequests] = useState<LabRequest[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
-	const last = useRef({ status: "", q: "" });
+	const last = useRef({ status: "", q: "", limit: PAGE_SIZE });
+	const [limit, setLimit] = useState(PAGE_SIZE);
 	const seq = useRef(0);
 
-	const load = useCallback(async (status: string, q: string) => {
-		last.current = { status, q };
+	const load = useCallback(
+		async (status: string, q: string, n = PAGE_SIZE) => {
+		last.current = { status, q, limit: n };
+		setLimit(n);
 		const id = ++seq.current;
 		setLoading(true);
 		setError(null);
@@ -22,7 +26,7 @@ export function useRequestList() {
 			const rows = await api<LabRequest[]>("cmd_list_requests", {
 				status: status || null,
 				search: q.trim() || null,
-				limit: 100,
+				limit: n,
 			});
 			if (id === seq.current) setRequests(rows);
 		} catch (e) {
@@ -33,9 +37,13 @@ export function useRequestList() {
 	}, []);
 
 	const reload = useCallback(
-		() => load(last.current.status, last.current.q),
+		() => load(last.current.status, last.current.q, last.current.limit),
+		[load],
+	);
+	const showMore = useCallback(
+		() => load(last.current.status, last.current.q, last.current.limit + PAGE_SIZE),
 		[load],
 	);
 
-	return { requests, loading, error, load, reload };
+	return { requests, loading, error, load, reload, showMore, limit };
 }

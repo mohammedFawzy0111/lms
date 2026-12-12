@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useConfirm } from "../components/ui/ConfirmDialog";
 import { Page } from "../components/ui/Page";
+import { ShowMore } from "../components/ui/ShowMore";
 import { api, errMsg } from "../lib/api";
 import { useCan } from "../lib/permissions";
 import { PatientDetailModal } from "./patients/PatientDetailModal";
@@ -12,7 +13,9 @@ import "./styles/Patients.css";
 
 export default function Patients() {
   const confirm = useConfirm();
-  const { patients, loading, error, setError, load, reload } = usePatientList();
+  const { patients, loading, error, setError, load, reload, showMore, limit } =
+    usePatientList();
+  const firstLoad = useRef(true);
 
   const [query, setQuery] = useState("");
   const [form, setForm] = useState<Patient | "new" | null>(null);
@@ -20,9 +23,11 @@ export default function Patients() {
 
   const can = useCan();
 
-  // Debounced fetch whenever the query changes (also runs on first mount).
+  // Debounce only while typing: the first load on mount is immediate.
   useEffect(() => {
-    const t = setTimeout(() => load(query), 250);
+    const delay = firstLoad.current ? 0 : 250;
+    firstLoad.current = false;
+    const t = setTimeout(() => load(query), delay);
     return () => clearTimeout(t);
   }, [query, load]);
 
@@ -72,6 +77,12 @@ export default function Patients() {
         onView={setDetail}
         onEdit={setForm}
         onDelete={handleDelete}
+      />
+      <ShowMore
+        count={patients.length}
+        limit={limit}
+        loading={loading}
+        onMore={showMore}
       />
 
       {form && (

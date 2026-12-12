@@ -1057,14 +1057,22 @@ pub fn cmd_get_dashboard_stats(
     let sees_money = auth::FRONT_DESK.contains(&actor.role.as_str());
 
     // Single query with 6 scalar subqueries — one round-trip instead of 6.
+    // Timestamps are stored in UTC. Each "today" / "this month" test is a range on the bare
+    // column (never date(col) = ...), so the created_at / paid_at / updated_at indexes work.
+    // The bounds are the local day / month converted back to UTC.
     match conn.query_row(
-        "SELECT
-            (SELECT COUNT(*) FROM patients WHERE date(created_at,'localtime') = date('now','localtime')) AS today_patients,
-            (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE date(paid_at,'localtime') = date('now','localtime')) AS today_revenue,
+        "WITH b AS (SELECT
+            datetime(date('now','localtime'), 'utc')                                 AS day_start,
+            datetime(date('now','localtime'), '+1 day', 'utc')                       AS day_end,
+            datetime(date('now','localtime','start of month'), 'utc')                AS month_start,
+            datetime(date('now','localtime','start of month','+1 month'), 'utc')     AS month_end)
+        SELECT
+            (SELECT COUNT(*) FROM patients, b WHERE created_at >= day_start AND created_at < day_end) AS today_patients,
+            (SELECT COALESCE(SUM(amount), 0) FROM payments, b WHERE paid_at >= day_start AND paid_at < day_end) AS today_revenue,
             (SELECT COUNT(*) FROM lab_request_items WHERE status NOT IN ('completed', 'delivered', 'cancelled')) AS pending_investigation,
-            (SELECT COUNT(*) FROM results WHERE is_draft = 0 AND date(updated_at,'localtime') = date('now','localtime')) AS completed_today,
-            (SELECT COUNT(*) FROM patients WHERE strftime('%Y-%m', created_at,'localtime') = strftime('%Y-%m', 'now','localtime')) AS monthly_patients,
-            (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE strftime('%Y-%m', paid_at,'localtime') = strftime('%Y-%m', 'now','localtime')) AS monthly_revenue
+            (SELECT COUNT(*) FROM results, b WHERE is_draft = 0 AND updated_at >= day_start AND updated_at < day_end) AS completed_today,
+            (SELECT COUNT(*) FROM patients, b WHERE created_at >= month_start AND created_at < month_end) AS monthly_patients,
+            (SELECT COALESCE(SUM(amount), 0) FROM payments, b WHERE paid_at >= month_start AND paid_at < month_end) AS monthly_revenue
         ",
         [],
         |r| {

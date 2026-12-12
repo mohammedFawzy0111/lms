@@ -325,9 +325,9 @@ pub fn list_invoices(
     }
     if search.is_some() {
         let clause = if status.is_some() {
-            " AND (norm_ar(p.full_name) LIKE ?2 OR inv.invoice_no LIKE ?2 OR r.request_no LIKE ?2)"
+            " AND (r.patient_id IN (SELECT id FROM patients WHERE norm_ar(full_name) LIKE ?2) OR inv.invoice_no LIKE ?2 OR r.request_no LIKE ?2)"
         } else {
-            " AND (norm_ar(p.full_name) LIKE ?1 OR inv.invoice_no LIKE ?1 OR r.request_no LIKE ?1)"
+            " AND (r.patient_id IN (SELECT id FROM patients WHERE norm_ar(full_name) LIKE ?1) OR inv.invoice_no LIKE ?1 OR r.request_no LIKE ?1)"
         };
         sql.push_str(clause);
     }

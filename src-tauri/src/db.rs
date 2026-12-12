@@ -11,7 +11,7 @@ const BASELINE: u32 = 1;
 /// Post-release changes. Append only, never edit or reorder released entries.
 /// Example:
 ///     (2, include_str!("migrations/0002_add_lab_logo.sql")),
-const MIGRATIONS: &[(u32, &str)] = &[];
+const MIGRATIONS: &[(u32, &str)] = &[(2, include_str!("migrations/0002_perf_indexes.sql"))];
 
 pub fn open_and_migrate(path: &Path) -> Result<Connection> {
     // Debug builds start from a clean database so schema.sql is always what runs.

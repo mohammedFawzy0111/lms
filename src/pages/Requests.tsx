@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { CatTabs } from "../components/ui/CatTabs";
 import { Page } from "../components/ui/Page";
+import { ShowMore } from "../components/ui/ShowMore";
 import { openReportsWindow, openReportWindow } from "../lib/printWindow";
 import { STATUS_LABELS, STATUSES } from "./requests/constants";
 import { NewRequestModal } from "./requests/NewRequestModal";
@@ -13,7 +14,9 @@ import { useCan } from "../lib/permissions";
 
 export default function Requests() {
   const navigate = useNavigate();
-  const { requests, loading, error, load, reload } = useRequestList();
+  const { requests, loading, error, load, reload, showMore, limit } =
+    useRequestList();
+  const firstLoad = useRef(true);
 
   const [statusFilter, setStatusFilter] = useState("");
   const [query, setQuery] = useState("");
@@ -23,9 +26,11 @@ export default function Requests() {
 
   const can = useCan();
 
-  // Debounced fetch whenever the filter changes (also runs on first mount).
+  // Debounce only while typing: the first load on mount is immediate.
   useEffect(() => {
-    const t = setTimeout(() => load(statusFilter, query), 200);
+    const delay = firstLoad.current ? 0 : 200;
+    firstLoad.current = false;
+    const t = setTimeout(() => load(statusFilter, query), delay);
     return () => clearTimeout(t);
   }, [statusFilter, query, load]);
 
@@ -99,6 +104,12 @@ export default function Requests() {
         onView={setDetailId}
         onResults={(id) => navigate(`/results/${id}`)}
         onPrint={openReportWindow}
+      />
+      <ShowMore
+        count={requests.length}
+        limit={limit}
+        loading={loading}
+        onMore={showMore}
       />
 
       {showNew && (
