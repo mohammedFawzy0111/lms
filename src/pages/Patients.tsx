@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useConfirm } from "../components/ui/ConfirmDialog";
 import { Page } from "../components/ui/Page";
 import { api, errMsg } from "../lib/api";
 import { useCan } from "../lib/permissions";
@@ -10,6 +11,7 @@ import { usePatientList } from "./patients/usePatientList";
 import "./styles/Patients.css";
 
 export default function Patients() {
+  const confirm = useConfirm();
   const { patients, loading, error, setError, load, reload } = usePatientList();
 
   const [query, setQuery] = useState("");
@@ -25,12 +27,13 @@ export default function Patients() {
   }, [query, load]);
 
   async function handleDelete(p: Patient) {
-    if (
-      !confirm(
-        `Delete patient ${p.full_name} (${p.patient_no})? This cannot be undone.`,
-      )
-    )
-      return;
+    const ok = await confirm({
+      title: "Delete patient",
+      message: `Delete patient ${p.full_name} (${p.patient_no})? This cannot be undone.`,
+      confirmLabel: "Delete",
+      tone: "danger",
+    });
+    if (!ok) return;
     try {
       await api("cmd_delete_patient", { id: p.id });
       reload();

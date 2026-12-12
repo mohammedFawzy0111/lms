@@ -2,6 +2,7 @@ import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { Database, HardDrive, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Card } from "../../components/ui/Card";
+import { useConfirm } from "../../components/ui/ConfirmDialog";
 import { DataTable } from "../../components/ui/CustomTable";
 import { Field } from "../../components/ui/Field";
 import { Notice } from "../../components/ui/Notice";
@@ -13,6 +14,7 @@ import { useFlash } from "./useFlash";
 
 /** Mounted only once settings exist, so initial state can be read from them directly. */
 export function BackupCard({ settings }: { settings: LabSettings }) {
+	const confirm = useConfirm();
 	const update = useSettingsStore((s) => s.update);
 	const { flash, show, clear } = useFlash(2500);
 
@@ -73,9 +75,13 @@ export function BackupCard({ settings }: { settings: LabSettings }) {
 	}
 
 	async function restoreBackup(path: string) {
-		const ok = confirm(
-			"Restore this backup? Your current database will be safety-copied first, but this will replace all current data with the backup's data. Restart the application after this completes.",
-		);
+		const ok = await confirm({
+			title: "Restore backup",
+			message:
+				"Restore this backup? Your current database will be safety-copied first, but this will replace all current data with the backup's data. Restart the application after this completes.",
+			confirmLabel: "Restore",
+			tone: "danger",
+		});
 		if (!ok) return;
 		setBusy(true);
 		clear();

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { CatTabs } from "../../components/ui/CatTabs";
+import { useConfirm } from "../../components/ui/ConfirmDialog";
 import { DataTable } from "../../components/ui/CustomTable";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import { api, errMsg } from "../../lib/api";
@@ -16,6 +17,7 @@ interface Props {
 }
 
 export function IndividualTests({ categories, list, onEdit, onRanges }: Props) {
+	const confirm = useConfirm();
 	const { items, loading, load, reload, setError } = list;
 	const [activeCat, setActiveCat] = useState<string | null>(null);
 	const [query, setQuery] = useState("");
@@ -45,13 +47,14 @@ export function IndividualTests({ categories, list, onEdit, onRanges }: Props) {
 			}),
 		);
 
-	const remove = (inv: Investigation) => {
-		if (
-			!confirm(
-				`Delete "${inv.test_name}" (${inv.test_code})? This removes its reference ranges too.`,
-			)
-		)
-			return;
+	const remove = async (inv: Investigation) => {
+		const ok = await confirm({
+			title: "Delete test",
+			message: `Delete "${inv.test_name}" (${inv.test_code})? This removes its reference ranges too.`,
+			confirmLabel: "Delete",
+			tone: "danger",
+		});
+		if (!ok) return;
 		return run(() => api("cmd_delete_investigation", { id: inv.id }));
 	};
 

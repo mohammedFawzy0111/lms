@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useConfirm } from "../../components/ui/ConfirmDialog";
 import { DataTable } from "../../components/ui/CustomTable";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import { api, errMsg } from "../../lib/api";
@@ -12,6 +13,7 @@ interface Props {
 }
 
 export function ProfilesView({ showForm, setShowForm }: Props) {
+	const confirm = useConfirm();
 	const [profiles, setProfiles] = useState<Profile[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
@@ -46,13 +48,14 @@ export function ProfilesView({ showForm, setShowForm }: Props) {
 			api("cmd_set_profile_active", { id: p.id, active: !p.is_active }),
 		);
 
-	const remove = (p: Profile) => {
-		if (
-			!confirm(
-				`Delete profile "${p.name}"? This won't delete the underlying tests.`,
-			)
-		)
-			return;
+	const remove = async (p: Profile) => {
+		const ok = await confirm({
+			title: "Delete profile",
+			message: `Delete profile "${p.name}"? This won't delete the underlying tests.`,
+			confirmLabel: "Delete",
+			tone: "danger",
+		});
+		if (!ok) return;
 		return run(() => api("cmd_delete_profile", { id: p.id }));
 	};
 

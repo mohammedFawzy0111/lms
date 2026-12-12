@@ -1,6 +1,6 @@
 # Replace window.confirm() with an in-app confirm dialog
 
-- STATUS: OPEN
+- STATUS: CLOSED
 - PRIORITY: 50
 - TAGS: ux
 

@@ -12,11 +12,14 @@ import "@fontsource/ibm-plex-sans-arabic/arabic-400.css";
 import "@fontsource/ibm-plex-sans-arabic/arabic-500.css";
 import "@fontsource/ibm-plex-sans-arabic/arabic-600.css";
 import "./styles.css";
+import { ConfirmProvider } from "./components/ui/ConfirmDialog";
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
 	<React.StrictMode>
 		<HashRouter>
-			<App />
+			<ConfirmProvider>
+				<App />
+			</ConfirmProvider>
 		</HashRouter>
 	</React.StrictMode>,
 );

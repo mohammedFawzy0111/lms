@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useConfirm } from "../../components/ui/ConfirmDialog";
 import { Modal } from "../../components/ui/Modal";
 import { api, errMsg } from "../../lib/api";
 import { useCan } from "../../lib/permissions";
@@ -25,6 +26,7 @@ export function ReferenceRangesModal({
 	const [error, setError] = useState<string | null>(null);
 	const [draft, setDraft] = useState(EMPTY);
 	const can = useCan();
+	const confirm = useConfirm();
 
 	const load = useCallback(async () => {
 		try {
@@ -68,8 +70,17 @@ export function ReferenceRangesModal({
 			setDraft(EMPTY);
 		});
 
-	const removeRange = (id: string) =>
-		run(() => api("cmd_delete_reference_range", { id }));
+	const removeRange = async (id: string) => {
+		const ok = await confirm({
+			title: "Remove reference range",
+			message:
+				"Remove this reference range? Abnormal flags on new results will no longer use it.",
+			confirmLabel: "Remove",
+			tone: "danger",
+		});
+		if (!ok) return;
+		return run(() => api("cmd_delete_reference_range", { id }));
+	};
 
 	const setField = (k: keyof typeof EMPTY, v: string) =>
 		setDraft((p) => ({ ...p, [k]: v }));
