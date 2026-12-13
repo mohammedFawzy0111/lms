@@ -1,0 +1,7 @@
+{
+	"$schema": "../gen/schemas/desktop-schema.json",
+	"identifier": "print-windows",
+	"description": "Report and receipt windows opened at runtime",
+	"windows": ["print_*", "receipt_*"],
+	"permissions": ["core:default", "core:window:allow-close"]
+}

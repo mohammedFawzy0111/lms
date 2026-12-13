@@ -1,6 +1,6 @@
 # Remove the unused static `print` window from tauri.conf.json
 
-- STATUS: OPEN
+- STATUS: CLOSED
 - PRIORITY: 40
 - TAGS: cleanup
 
