@@ -98,6 +98,46 @@ pub fn rebuild(conn: &Connection) -> Result<()> {
     Ok(())
 }
 
+/// Re-index a patient and everything that carries their name (their requests and invoices).
+/// one scan of FTS table however , many rows the patient has.
+pub fn reindex_patient(conn: &Connection, patient_id: &str) -> Result<()> {
+    remove_patient_enteries(conn, patient_id)?;
+    conn.execute(&patient_sql("WHERE id = ?1"), params![patient_id])?;
+    conn.execute(&request_sql("WHERE r.patient_id = ?1"), params![patient_id])?;
+    conn.execute(&invoice_sql("WHERE r.patient_id = ?1"), params![patient_id])?;
+    Ok(())
+}
+
+/// Delete the index row of a patient, their requests and their invoices.
+/// Call this BEFORE deleting a patient: afterwards the cascade has already removed
+/// the the rows these subqueries use to find the ids.
+pub fn remove_patient_enteries(conn: &Connection, patient_id: &str) -> Result<()> {
+    conn.execute(
+        "DELETE FROM search_index
+         WHERE (kind = 'patient' AND ref_id = ?1)
+            OR (kind = 'request' AND ref_id IN
+                  (SELECT id FROM lab_requests WHERE patient_id = ?1))
+            OR (kind = 'invoice' AND ref_id IN
+                  (SELECT inv.id FROM invoices inv
+                   JOIN lab_requests r ON r.id = inv.request_id
+                   WHERE r.patient_id = ?1))",
+        params![patient_id],
+    )?;
+    Ok(())
+}
+
+/// Delete the index rows of a request and of its invoice. Call BEFORE deleting the request.
+pub fn remove_request_entries(conn: &Connection, request_id: &str) -> Result<()> {
+    conn.execute(
+        "DELETE FROM search_index
+         WHERE (kind = 'request' AND ref_id = ?1)
+            OR (kind = 'invoice' AND ref_id IN
+                  (SELECT id FROM invoices WHERE request_id = ?1))",
+        params![request_id],
+    )?;
+    Ok(())
+}
+
 /// Turn user input into a safe FTS5 query: "inv-00 ahm" -> "\"inv-00\"* \"ahm\"*"
 /// The input is normalised the same way as the indexed text.
 pub fn to_match(input: &str) -> Option<String> {

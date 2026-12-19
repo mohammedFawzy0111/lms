@@ -336,6 +336,7 @@ pub fn update_item_status(
 }
 
 pub fn delete_request(conn: &Connection, id: &str, actor_id: &str) -> Result<()> {
+    let _ = search::remove_request_entries(conn, id);
     conn.execute("DELETE FROM lab_requests WHERE id = ?1", params![id])?;
 
     let _ = conn

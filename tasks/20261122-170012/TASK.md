@@ -1,6 +1,6 @@
 # Keep search_index in sync on patient rename and delete
 
-- STATUS: OPEN
+- STATUS: CLOSED
 - PRIORITY: 35
 - TAGS: search,bug
 

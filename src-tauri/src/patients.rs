@@ -196,12 +196,13 @@ pub fn update_patient(
         params![actor_id, id],
     );
 
-    let _ = search::index_patient(conn, &id);
+    let _ = search::reindex_patient(conn, id);
 
     get_patient(conn, id)
 }
 
 pub fn delete_patient(conn: &Connection, id: &str, actor_id: &str) -> Result<()> {
+    let _ = search::remove_patient_entries(conn, id);
     conn.execute("DELETE FROM patients WHERE id = ?1", params![id])?;
 
     let _ = conn
