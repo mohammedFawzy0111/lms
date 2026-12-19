@@ -4,7 +4,7 @@ use rusqlite::Connection;
 use std::path::Path;
 use rusqlite::functions::FunctionFlags;
 
-/// Baseline schema (version 1). Edit freely during development; freeze it at release.
+/// Baseline schema (version 1). 
 const SCHEMA: &str = include_str!("schema.sql");
 const BASELINE: u32 = 1;
 
@@ -46,6 +46,28 @@ pub fn open_and_migrate(path: &Path) -> Result<Connection> {
     ",
     )?;
 
+    apply_migrations(&conn)?;
+
+    search::rebuild(&conn)?;
+
+    Ok(conn)
+}
+
+/// Delete the DB plus its WAL sidecar files so no stale data gets replayed.
+fn reset_db_files(path: &Path) -> Result<()> {
+    for suffix in ["", "-wal", "-shm"] {
+        let mut p = path.as_os_str().to_owned();
+        p.push(suffix);
+        match std::fs::remove_file(&p) {
+            Ok(()) => {},
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {},
+            Err(e) => return Err(e.into()),
+        }
+    }
+    Ok(())
+}
+
+fn apply_migrations(conn: &Connection) -> Result<()> {
     conn.execute_batch(
         "
         CREATE TABLE IF NOT EXISTS schema_migrations (
@@ -77,22 +99,6 @@ pub fn open_and_migrate(path: &Path) -> Result<Connection> {
         tx.commit()?;
     }
 
-    search::rebuild(&conn)?;
-
-    Ok(conn)
-}
-
-/// Delete the DB plus its WAL sidecar files so no stale data gets replayed.
-fn reset_db_files(path: &Path) -> Result<()> {
-    for suffix in ["", "-wal", "-shm"] {
-        let mut p = path.as_os_str().to_owned();
-        p.push(suffix);
-        match std::fs::remove_file(&p) {
-            Ok(()) => {},
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {},
-            Err(e) => return Err(e.into()),
-        }
-    }
     Ok(())
 }
 
@@ -101,4 +107,56 @@ pub fn integrity_check(conn: &Connection) -> bool {
     conn.query_row("PRAGMA integrity_check", [], |row| row.get::<_, String>(0))
         .map(|r| r == "ok")
         .unwrap_or(false)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// FNV-1a, 64 bit: tiny, dependency free and stable across Rust versions.
+    fn fnv1a(text: &str) -> u64 {
+        let mut h: u64 = 0xcbf29ce484222325;
+        for b in text.as_bytes() {
+            h ^= *b as u64;
+            h = h.wrapping_mul(0x100000001b3);
+        }
+        h
+    }
+
+    #[test]
+    fn fresh_database_reaches_latest_version() {
+        let conn = Connection::open_in_memory().unwrap();
+        apply_migrations(&conn).unwrap();
+        let version: u32 = conn
+            .query_row("SELECT MAX(version) FROM schema_migrations", [], |r| r.get(0))
+            .unwrap();
+        let latest = MIGRATIONS.last().map(|m| m.0).unwrap_or(BASELINE);
+        assert_eq!(version, latest);
+    }
+
+    #[test]
+    fn migration_numbers_are_consecutive_and_registered() {
+        for (i, (v, _)) in MIGRATIONS.iter().enumerate() {
+            assert_eq!(*v, BASELINE + 1 + i as u32, "MIGRATIONS must be consecutive and in order");
+        }
+        // Every file in migrations/ needs a line in MIGRATIONS, or it is silently skipped.
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/migrations");
+        let files = std::fs::read_dir(dir).unwrap().count();
+        assert_eq!(files, MIGRATIONS.len(), "a file in src/migrations/ is not listed in MIGRATIONS");
+    }
+
+    #[test]
+    fn frozen_files_are_unchanged() {
+        // To change the schema after release, add a NEW migration. Never edit these.
+        let got_schema = fnv1a(SCHEMA);
+        assert_eq!(got_schema, 0xc25540a531163dd8, "schema.sql changed: hash is now {got_schema:#x}");
+        for (v, sql) in MIGRATIONS {
+            let got = fnv1a(sql);
+            let want = FROZEN_MIGRATION_HASHES.iter().find(|(n, _)| n == v).map(|m| m.1);
+            assert_eq!(Some(got), want, "migration {v} changed: hash is now {got:#x}");
+        }
+    }
+
+    /// (version, hash) of every released migration. Add a line for each new migration.
+    const FROZEN_MIGRATION_HASHES: &[(u32, u64)] = &[(2, 0x87cafc83dcf9cf28)];
 }

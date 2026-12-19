@@ -1,8 +1,7 @@
 -- ============================================================================
 -- LMS baseline schema (version 1)
--- Edit freely while the app is in development: debug builds wipe the DB on
--- start. Once released, treat this file as FROZEN and add changes as numbered
--- files under migrations/ registered in db.rs.
+-- FROZEN add changes as numbered files under migrations/ 
+--registered in db.rs.
 -- ============================================================================
 
 -- ---------------------------------------------------------------------------

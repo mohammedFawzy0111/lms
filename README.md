@@ -113,6 +113,7 @@ tasks/          tatr task tracker
 - **Linux graphics:** on some machines with old Intel graphics the AppImage opens a blank window (`Could not create default EGL display`). Setting `WEBKIT_DISABLE_DMABUF_RENDERER=1` may help, but it did not on the one affected test machine (Intel G33/G31).
 - English interface only (Arabic is planned).
 - Installers are unsigned.
+- "Alpha versions databases are unsupported in the newer releases; delete lms.db."
 
 ## Clinical disclaimer
 
