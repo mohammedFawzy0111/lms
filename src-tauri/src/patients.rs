@@ -205,9 +205,6 @@ pub fn delete_patient(conn: &Connection, id: &str, actor_id: &str) -> Result<()>
     let _ = search::remove_patient_entries(conn, id);
     conn.execute("DELETE FROM patients WHERE id = ?1", params![id])?;
 
-    let _ = conn
-        .execute("DELETE FROM search_index WHERE kind = 'patient' AND ref_id = ?1", params![id]);
-
     let _ = conn.execute(
         "INSERT INTO audit_log (user_id, action, entity_type, entity_id)
         VALUES (?1, 'patient_deleted', 'patient', ?2)",

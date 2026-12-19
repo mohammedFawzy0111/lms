@@ -101,7 +101,7 @@ pub fn rebuild(conn: &Connection) -> Result<()> {
 /// Re-index a patient and everything that carries their name (their requests and invoices).
 /// one scan of FTS table however , many rows the patient has.
 pub fn reindex_patient(conn: &Connection, patient_id: &str) -> Result<()> {
-    remove_patient_enteries(conn, patient_id)?;
+    remove_patient_entries(conn, patient_id)?;
     conn.execute(&patient_sql("WHERE id = ?1"), params![patient_id])?;
     conn.execute(&request_sql("WHERE r.patient_id = ?1"), params![patient_id])?;
     conn.execute(&invoice_sql("WHERE r.patient_id = ?1"), params![patient_id])?;
@@ -110,8 +110,8 @@ pub fn reindex_patient(conn: &Connection, patient_id: &str) -> Result<()> {
 
 /// Delete the index row of a patient, their requests and their invoices.
 /// Call this BEFORE deleting a patient: afterwards the cascade has already removed
-/// the the rows these subqueries use to find the ids.
-pub fn remove_patient_enteries(conn: &Connection, patient_id: &str) -> Result<()> {
+/// the rows of these subqueries use to find the ids.
+pub fn remove_patient_entries(conn: &Connection, patient_id: &str) -> Result<()> {
     conn.execute(
         "DELETE FROM search_index
          WHERE (kind = 'patient' AND ref_id = ?1)
