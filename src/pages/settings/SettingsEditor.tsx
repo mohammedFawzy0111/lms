@@ -21,6 +21,7 @@ function fromSettings(s: LabSettings): SettingsForm {
     lab_email: s.lab_email ?? "",
     currency: s.currency ?? "USD",
     date_format: s.date_format ?? "YYYY-MM-DD",
+    language: s.language ?? "en",
   };
 }
 

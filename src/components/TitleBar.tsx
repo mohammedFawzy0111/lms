@@ -6,6 +6,8 @@ import { useAuthStore } from "../stores/authStore";
 import { useSettingsStore } from "../stores/settingsStore";
 import "./styles/TitleBar.css";
 import { api } from "../lib/api";
+import { type TKey } from "../i18n";
+import { useT } from "../i18n/useT";
 
 const appWindow = getCurrentWindow();
 
@@ -17,15 +19,16 @@ interface SearchResult {
   extra: string | null;
 }
 
-const KIND_LABEL: Record<string, string> = {
-  patient: "Patient",
-  investigation: "Test",
-  request: "Request",
-  invoice: "Invoice",
-  receipt: "Receipt",
+const KIND_KEY: Record<string, TKey> = {
+  patient: "search.kind.patient",
+  investigation: "search.kind.investigation",
+  request: "search.kind.request",
+  invoice: "search.kind.invoice",
+  receipt: "search.kind.receipt",
 };
 
 export default function TitleBar() {
+  const t = useT();
   const settings = useSettingsStore((s) => s.settings);
   const session = useAuthStore((s) => s.session);
   const navigate = useNavigate();
@@ -40,7 +43,7 @@ export default function TitleBar() {
       setResults([]);
       return;
     }
-    const t = setTimeout(async () => {
+    const timer = setTimeout(async () => {
       try {
         const res = await api<SearchResult[]>("cmd_global_search", { query });
         setResults(res);
@@ -49,7 +52,7 @@ export default function TitleBar() {
         setResults([]);
       }
     }, 200);
-    return () => clearTimeout(t);
+    return () => clearTimeout(timer);
   }, [query]);
 
   useEffect(() => {
@@ -97,7 +100,7 @@ export default function TitleBar() {
           <Search size={12} className="titlebar__search-icon" />
           <input
             className="titlebar__search-input"
-            placeholder="Search patients, tests, requests, invoices..."
+            placeholder={t("titlebar.search")}
             value={query}
             dir="auto"
             onChange={(e) => setQuery(e.target.value)}
@@ -112,7 +115,7 @@ export default function TitleBar() {
                   onClick={() => goTo(r)}
                 >
                   <span className="search-result-item__kind">
-                    {KIND_LABEL[r.kind] ?? r.kind}
+                    {KIND_KEY[r.kind] ? t(KIND_KEY[r.kind]) : r.kind}
                   </span>
                   <div className="search-result-item__body">
                     <span className="search-result-item__title">{r.title}</span>
@@ -127,7 +130,9 @@ export default function TitleBar() {
           )}
           {open && query.trim() && results.length === 0 && (
             <div className="titlebar__search-results">
-              <div className="search-result-empty">No results found</div>
+              <div className="search-result-empty">
+                {t("titlebar.noResults")}
+              </div>
             </div>
           )}
         </div>
@@ -137,21 +142,21 @@ export default function TitleBar() {
         <button
           className="titlebar__btn"
           onClick={() => appWindow.minimize()}
-          title="Minimize"
+          title={t("titlebar.minimize")}
         >
           <Minus size={12} />
         </button>
         <button
           className="titlebar__btn"
           onClick={() => appWindow.toggleMaximize()}
-          title="Maximize"
+          title={t("titlebar.maximize")}
         >
           <Square size={11} />
         </button>
         <button
           className="titlebar__btn titlebar__btn--close"
           onClick={() => appWindow.close()}
-          title="Close"
+          title={t("titlebar.close")}
         >
           <X size={12} />
         </button>

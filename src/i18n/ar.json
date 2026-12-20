@@ -1,0 +1,42 @@
+{
+  "common.loading": "جارٍ التحميل...",
+
+  "nav.dashboard": "لوحة التحكم",
+  "nav.requests": "الطلبات",
+  "nav.billing": "الفواتير",
+  "nav.investigations": "التحاليل",
+  "nav.patients": "المرضى",
+  "nav.users": "المستخدمون",
+  "nav.settings": "الإعدادات",
+
+  "shell.light": "فاتح",
+  "shell.dark": "داكن",
+  "shell.lightMode": "الوضع الفاتح",
+  "shell.darkMode": "الوضع الداكن",
+  "shell.signOut": "تسجيل الخروج",
+  "shell.collapse": "طيّ القائمة الجانبية",
+  "shell.expand": "توسيع القائمة الجانبية",
+  "shell.denied": "ليس لديك صلاحية الوصول إلى هذه الصفحة.",
+
+  "role.admin": "مدير",
+  "role.technician": "فني معمل",
+  "role.receptionist": "موظف استقبال",
+  "role.readonly": "للقراءة فقط",
+
+  "titlebar.search": "ابحث عن المرضى والتحاليل والطلبات والفواتير...",
+  "titlebar.noResults": "لا توجد نتائج",
+  "titlebar.minimize": "تصغير",
+  "titlebar.maximize": "تكبير",
+  "titlebar.close": "إغلاق",
+
+  "search.kind.patient": "مريض",
+  "search.kind.investigation": "تحليل",
+  "search.kind.request": "طلب",
+  "search.kind.invoice": "فاتورة",
+  "search.kind.receipt": "إيصال",
+
+  "settings.regional.title": "اللغة والمنطقة",
+  "settings.regional.language": "اللغة",
+  "settings.regional.currency": "العملة",
+  "settings.regional.dateFormat": "تنسيق التاريخ"
+}

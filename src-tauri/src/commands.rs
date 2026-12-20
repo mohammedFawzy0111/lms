@@ -152,6 +152,7 @@ pub struct LabSettings {
     pub theme: String,
     pub currency: String,
     pub date_format: String,
+    pub language: String,
 }
 
 #[tauri::command]
@@ -175,6 +176,7 @@ pub fn cmd_get_settings(state: State<AppState>) -> ApiResult<LabSettings> {
         theme: get("theme"),
         currency: get("currency"),
         date_format: get("date_format"),
+        language: get("language"),
     })
 }
 
@@ -895,6 +897,7 @@ pub fn cmd_get_print_data(
         theme: get("theme"),
         currency: get("currency"),
         date_format: get("date_format"),
+        language: get("language"),
     };
 
     ApiResult::ok(PrintData { results, settings })

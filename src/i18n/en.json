@@ -1,0 +1,42 @@
+{
+  "common.loading": "Loading...",
+
+  "nav.dashboard": "Dashboard",
+  "nav.requests": "Requests",
+  "nav.billing": "Billing",
+  "nav.investigations": "Investigations",
+  "nav.patients": "Patients",
+  "nav.users": "Users",
+  "nav.settings": "Settings",
+
+  "shell.light": "Light",
+  "shell.dark": "Dark",
+  "shell.lightMode": "Light mode",
+  "shell.darkMode": "Dark mode",
+  "shell.signOut": "Sign out",
+  "shell.collapse": "Collapse sidebar",
+  "shell.expand": "Expand sidebar",
+  "shell.denied": "You don't have access to that page.",
+
+  "role.admin": "Admin",
+  "role.technician": "Technician",
+  "role.receptionist": "Receptionist",
+  "role.readonly": "Read-only",
+
+  "titlebar.search": "Search patients, tests, requests, invoices...",
+  "titlebar.noResults": "No results found",
+  "titlebar.minimize": "Minimize",
+  "titlebar.maximize": "Maximize",
+  "titlebar.close": "Close",
+
+  "search.kind.patient": "Patient",
+  "search.kind.investigation": "Test",
+  "search.kind.request": "Request",
+  "search.kind.invoice": "Invoice",
+  "search.kind.receipt": "Receipt",
+
+  "settings.regional.title": "Language & Region",
+  "settings.regional.language": "Language",
+  "settings.regional.currency": "Currency",
+  "settings.regional.dateFormat": "Date Format"
+}
