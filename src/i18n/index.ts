@@ -28,6 +28,14 @@ export function translate(
   return text;
 }
 
+let currentLang: Lang = "en";
+export function setCurrentLang(lang: Lang) {
+  currentLang = lang;
+}
+export function currentLanguage(): Lang {
+  return currentLang;
+}
+
 /** Map a stored role value to its dictionary key. */
 export const ROLE_KEY: Record<string, TKey> = {
   admin: "role.admin",

@@ -2,7 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { create } from "zustand";
 import { api } from "../lib/api";
 import { setRegional } from "../lib/format";
-import { normalizeLang } from "../i18n";
+import { normalizeLang, setCurrentLang } from "../i18n";
 
 interface ApiResult<T> {
   ok: boolean;
@@ -84,6 +84,7 @@ function applyTheme(theme: string) {
 
 function applyLanguage(language: string | undefined) {
   const lang = normalizeLang(language);
+  setCurrentLang(lang);
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
 }
