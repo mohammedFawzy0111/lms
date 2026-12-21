@@ -17,7 +17,9 @@ export function ShowMore({
 }) {
 	if (count < limit) return null;
 	return (
-		<div style={{ display: "flex", justifyContent: "center", padding: "12px 0" }}>
+		<div
+			style={{ display: "flex", justifyContent: "center", padding: "12px 0" }}
+		>
 			<button
 				type="button"
 				className="action-btn"

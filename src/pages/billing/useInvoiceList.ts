@@ -15,8 +15,7 @@ export function useInvoiceList() {
 	const [limit, setLimit] = useState(PAGE_SIZE);
 	const seq = useRef(0);
 
-	const load = useCallback(
-		async (status: string, q: string, n = PAGE_SIZE) => {
+	const load = useCallback(async (status: string, q: string, n = PAGE_SIZE) => {
 		last.current = { status, q, limit: n };
 		setLimit(n);
 		const id = ++seq.current;
@@ -41,7 +40,8 @@ export function useInvoiceList() {
 		[load],
 	);
 	const showMore = useCallback(
-		() => load(last.current.status, last.current.q, last.current.limit + PAGE_SIZE),
+		() =>
+			load(last.current.status, last.current.q, last.current.limit + PAGE_SIZE),
 		[load],
 	);
 
