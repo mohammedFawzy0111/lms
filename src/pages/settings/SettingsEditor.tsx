@@ -12,6 +12,7 @@ import { RegionalCard } from "./RegionalCard";
 import type { SettingsForm } from "./types";
 import { useFlash } from "./useFlash";
 import { AboutCard } from "./AboutCard";
+import { useT } from "../../i18n/useT";
 
 function fromSettings(s: LabSettings): SettingsForm {
 	return {
@@ -30,6 +31,7 @@ function fromSettings(s: LabSettings): SettingsForm {
  * store change, or switching the theme would wipe unsaved edits in the fields.
  */
 export function SettingsEditor({ settings }: { settings: LabSettings }) {
+	const t = useT();
 	const update = useSettingsStore((s) => s.update);
 	const [form, setForm] = useState<SettingsForm>(() => fromSettings(settings));
 	const [saving, setSaving] = useState(false);
@@ -53,7 +55,7 @@ export function SettingsEditor({ settings }: { settings: LabSettings }) {
 			await Promise.all(changed.map((k) => update(k, form[k])));
 			show(
 				"success",
-				changed.length ? "Settings saved successfully" : "No changes to save",
+				changed.length ? t("settings.saved") : t("settings.noChanges"),
 			);
 		} catch (e) {
 			show("error", errMsg(e));
@@ -64,13 +66,13 @@ export function SettingsEditor({ settings }: { settings: LabSettings }) {
 
 	return (
 		<Page
-			title="Settings"
-			subtitle="Configure laboratory information and preferences"
+			title={t("nav.settings")}
+			subtitle={t("settings.subtitle")}
 			actionBtn={
 				canWrite ? (
 					<button className="save-btn" onClick={save} disabled={saving}>
 						<Save size={13} />
-						{saving ? "Saving..." : "Save Changes"}
+						{saving ? t("common.saving") : t("settings.saveChanges")}
 					</button>
 				) : undefined
 			}

@@ -2,6 +2,7 @@ import { Info } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Card } from "../../components/ui/Card";
 import { Notice } from "../../components/ui/Notice";
+import { useT } from "../../i18n/useT";
 import { api, errMsg } from "../../lib/api";
 import { useCan } from "../../lib/permissions";
 
@@ -14,6 +15,7 @@ interface AppInfo {
 }
 
 export function AboutCard() {
+	const t = useT();
 	const can = useCan();
 	const [info, setInfo] = useState<AppInfo | null>(null);
 	const [msg, setMsg] = useState<{
@@ -45,33 +47,37 @@ export function AboutCard() {
 		].join("\n");
 		try {
 			await navigator.clipboard.writeText(text);
-			setMsg({ type: "success", text: "Copied" });
+			setMsg({ type: "success", text: t("settings.about.copied") });
 		} catch {
-			setMsg({ type: "error", text: "Could not copy" });
+			setMsg({ type: "error", text: t("settings.about.copyFailed") });
 		}
 	}
 
 	return (
-		<Card title="About" icon={<Info size={14} />}>
+		<Card title={t("settings.about.title")} icon={<Info size={14} />}>
 			{msg && <Notice tone={msg.type}>{msg.text}</Notice>}
 			{info && (
 				<table className="mini-table">
 					<tbody>
 						<tr>
-							<th>Version</th>
-							<td>{info.version}</td>
+							<th>{t("settings.about.version")}</th>
+							<td dir="ltr">{info.version}</td>
 						</tr>
 						<tr>
-							<th>System</th>
-							<td>{info.os}</td>
+							<th>{t("settings.about.system")}</th>
+							<td dir="ltr">{info.os}</td>
 						</tr>
 						<tr>
-							<th>Database</th>
-							<td className="font-mono">{info.db_path}</td>
+							<th>{t("settings.about.database")}</th>
+							<td className="font-mono" dir="ltr">
+								{info.db_path}
+							</td>
 						</tr>
 						<tr>
-							<th>Logs</th>
-							<td className="font-mono">{info.log_dir}</td>
+							<th>{t("settings.about.logs")}</th>
+							<td className="font-mono" dir="ltr">
+								{info.log_dir}
+							</td>
 						</tr>
 					</tbody>
 				</table>
@@ -83,11 +89,11 @@ export function AboutCard() {
 					onClick={copy}
 					disabled={!info}
 				>
-					Copy details
+					{t("settings.about.copyDetails")}
 				</button>
 				{can("settings.write") && (
 					<button type="button" className="action-btn" onClick={openLogs}>
-						Open log folder
+						{t("settings.about.openLogs")}
 					</button>
 				)}
 			</div>

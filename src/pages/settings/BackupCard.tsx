@@ -11,9 +11,11 @@ import { fileSize } from "../../lib/format";
 import { type LabSettings, useSettingsStore } from "../../stores/settingsStore";
 import { BACKUP_INTERVALS, type BackupFileInfo } from "./constants";
 import { useFlash } from "./useFlash";
+import { useT } from "../../i18n/useT";
 
 /** Mounted only once settings exist, so initial state can be read from them directly. */
 export function BackupCard({ settings }: { settings: LabSettings }) {
+	const t = useT();
 	const confirm = useConfirm();
 	const update = useSettingsStore((s) => s.update);
 	const { flash, show, clear } = useFlash(2500);
@@ -54,7 +56,7 @@ export function BackupCard({ settings }: { settings: LabSettings }) {
 		try {
 			await update("backup_auto", autoEnabled ? "1" : "0");
 			await update("backup_interval", every);
-			show("success", "Auto-backup settings saved");
+			show("success", t("settings.backup.autoSaved"));
 		} catch (e) {
 			show("error", errMsg(e));
 		}
@@ -65,7 +67,7 @@ export function BackupCard({ settings }: { settings: LabSettings }) {
 		clear();
 		try {
 			await api<string>("cmd_backup_now", { destDir: backupDir });
-			show("success", "Backup created successfully");
+			show("success", t("settings.backup.created"));
 			await loadBackups();
 		} catch (e) {
 			show("error", errMsg(e));
@@ -76,10 +78,9 @@ export function BackupCard({ settings }: { settings: LabSettings }) {
 
 	async function restoreBackup(path: string) {
 		const ok = await confirm({
-			title: "Restore backup",
-			message:
-				"Restore this backup? Your current database will be safety-copied first, but this will replace all current data with the backup's data. Restart the application after this completes.",
-			confirmLabel: "Restore",
+			title: t("settings.backup.restore"),
+			message: t("settings.backup.restoreMessage"),
+			confirmLabel: t("settings.backup.restore"),
 			tone: "danger",
 		});
 		if (!ok) return;
@@ -87,7 +88,7 @@ export function BackupCard({ settings }: { settings: LabSettings }) {
 		clear();
 		try {
 			await api<boolean>("cmd_restore_backup", { backupPath: path });
-			show("success", "Restore complete. Please restart the application now.");
+			show("success", t("settings.backup.restoreDone"));
 		} catch (e) {
 			show("error", errMsg(e));
 		} finally {
@@ -96,36 +97,36 @@ export function BackupCard({ settings }: { settings: LabSettings }) {
 	}
 
 	return (
-		<Card title="Backup & Restore" icon={<HardDrive size={14} />}>
+		<Card title={t("settings.backup.title")} icon={<HardDrive size={14} />}>
 			<div className="stack">
 				{flash && <Notice tone={flash.type}>{flash.text}</Notice>}
 
-				<Field label="Backup Folder">
+				<Field label={t("settings.backup.folder")}>
 					<div className="field--row">
 						<input
 							className="field__input grow"
 							value={backupDir}
 							readOnly
-							placeholder="No folder selected"
+							placeholder={t("settings.backup.folderPlaceholder")}
 						/>
 						<button className="action-btn" onClick={pickBackupDir}>
-							Choose Folder
+							{t("settings.backup.chooseFolder")}
 						</button>
 					</div>
 				</Field>
 
 				<div className="form-grid">
-					<Field label="Automatic Backups">
+					<Field label={t("settings.backup.auto")}>
 						<select
 							className="field__input"
 							value={autoEnabled ? "1" : "0"}
 							onChange={(e) => setAutoEnabled(e.target.value === "1")}
 						>
-							<option value="0">Disabled</option>
-							<option value="1">Enabled</option>
+							<option value="0">{t("settings.backup.disabled")}</option>
+							<option value="1">{t("settings.backup.enabled")}</option>
 						</select>
 					</Field>
-					<Field label="Backup Frequency">
+					<Field label={t("settings.backup.frequency")}>
 						<select
 							className="field__input"
 							value={every}
@@ -134,7 +135,7 @@ export function BackupCard({ settings }: { settings: LabSettings }) {
 						>
 							{BACKUP_INTERVALS.map((i) => (
 								<option key={i.value} value={i.value}>
-									{i.label}
+									{t(i.labelKey)}
 								</option>
 							))}
 						</select>
@@ -142,7 +143,7 @@ export function BackupCard({ settings }: { settings: LabSettings }) {
 				</div>
 				<div>
 					<button className="action-btn" onClick={saveAutoSettings}>
-						Save Auto-Backup Settings
+						{t("settings.backup.saveAuto")}
 					</button>
 				</div>
 
@@ -153,7 +154,9 @@ export function BackupCard({ settings }: { settings: LabSettings }) {
 						disabled={busy || !backupDir}
 					>
 						<Database size={13} />
-						{busy ? "Working..." : "Backup Now"}
+						{busy
+							? t("settings.backup.working")
+							: t("settings.backup.backupNow")}
 					</button>
 					<button
 						className="action-btn"
@@ -161,7 +164,7 @@ export function BackupCard({ settings }: { settings: LabSettings }) {
 						disabled={!backupDir || busy}
 					>
 						<RotateCcw size={13} />
-						Refresh List
+						{t("settings.backup.refreshList")}
 					</button>
 				</div>
 
@@ -173,28 +176,28 @@ export function BackupCard({ settings }: { settings: LabSettings }) {
 						columns={[
 							{
 								key: "filename",
-								header: "File",
+								header: t("settings.backup.colFile"),
 								cell: (b) => (
 									<span className="font-mono cell-muted">{b.filename}</span>
 								),
 							},
 							{
 								key: "size",
-								header: "Size",
+								header: t("settings.backup.colSize"),
 								cell: (b) => (
 									<span className="cell-muted nowrap">{fileSize(b.size)}</span>
 								),
 							},
 							{
 								key: "actions",
-								header: "Actions",
+								header: t("settings.backup.colActions"),
 								cell: (b) => (
 									<button
 										className="action-btn"
 										disabled={busy}
 										onClick={() => restoreBackup(b.path)}
 									>
-										Restore
+										{t("settings.backup.restore")}
 									</button>
 								),
 							},

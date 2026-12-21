@@ -1,6 +1,7 @@
 import { Moon, Sun } from "lucide-react";
 import { Card } from "../../components/ui/Card";
 import { useSettingsStore } from "../../stores/settingsStore";
+import { useT } from "../../i18n/useT";
 
 type Theme = "dark" | "light";
 
@@ -8,10 +9,12 @@ function ThemeOption({
 	theme,
 	active,
 	onClick,
+	t,
 }: {
 	theme: Theme;
 	active: boolean;
 	onClick: () => void;
+	t: ReturnType<typeof useT>;
 }) {
 	return (
 		<button
@@ -26,7 +29,7 @@ function ThemeOption({
 				<i />
 			</div>
 			<div className="theme-card__label">
-				{theme === "dark" ? "Dark" : "Light"} {active && "✓"}
+				{theme === "dark" ? t("shell.dark") : t("shell.light")} {active && "✓"}
 			</div>
 		</button>
 	);
@@ -34,13 +37,14 @@ function ThemeOption({
 
 /** Theme applies immediately; it is not part of the "Save Changes" form. */
 export function AppearanceCard() {
+	const t = useT();
 	const theme = useSettingsStore((s) => s.settings?.theme);
 	const setTheme = useSettingsStore((s) => s.setTheme);
 	const isDark = theme !== "light";
 
 	return (
 		<Card
-			title="Appearance"
+			title={t("settings.appearance.title")}
 			icon={isDark ? <Moon size={14} /> : <Sun size={14} />}
 		>
 			<div className="theme-options">
@@ -48,11 +52,13 @@ export function AppearanceCard() {
 					theme="dark"
 					active={isDark}
 					onClick={() => setTheme("dark")}
+					t={t}
 				/>
 				<ThemeOption
 					theme="light"
 					active={!isDark}
 					onClick={() => setTheme("light")}
+					t={t}
 				/>
 			</div>
 		</Card>

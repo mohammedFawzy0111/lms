@@ -2,6 +2,7 @@ import { Building2 } from "lucide-react";
 import { Card } from "../../components/ui/Card";
 import { Field } from "../../components/ui/Field";
 import type { SettingsForm } from "./types";
+import { useT } from "../../i18n/useT";
 
 interface Props {
 	form: SettingsForm;
@@ -12,26 +13,27 @@ interface Props {
 }
 
 export function LabInfoCard({ form, onChange }: Props) {
+	const t = useT();
 	return (
-		<Card title="Laboratory Information" icon={<Building2 size={14} />}>
+		<Card title={t("settings.info.title")} icon={<Building2 size={14} />}>
 			<div className="form-grid">
-				<Field label="Laboratory Name" span={2}>
+				<Field label={t("settings.info.labName")} span={2}>
 					<input
 						className="field__input"
 						value={form.lab_name}
-						placeholder="My Laboratory"
+						placeholder={t("settings.info.labNamePlaceholder")}
 						onChange={(e) => onChange("lab_name", e.target.value)}
 					/>
 				</Field>
-				<Field label="Address" span={2}>
+				<Field label={t("settings.info.address")} span={2}>
 					<input
 						className="field__input"
 						value={form.lab_address}
-						placeholder="123 Medical St"
+						placeholder={t("settings.info.addressPlaceholder")}
 						onChange={(e) => onChange("lab_address", e.target.value)}
 					/>
 				</Field>
-				<Field label="Phone">
+				<Field label={t("settings.info.phone")}>
 					<input
 						className="field__input"
 						value={form.lab_phone}
@@ -39,7 +41,7 @@ export function LabInfoCard({ form, onChange }: Props) {
 						onChange={(e) => onChange("lab_phone", e.target.value)}
 					/>
 				</Field>
-				<Field label="Email">
+				<Field label={t("settings.info.email")}>
 					<input
 						className="field__input"
 						type="email"
