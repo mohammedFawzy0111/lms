@@ -7,6 +7,12 @@
 	overflow-y: auto;
 }
 
+fieldset {
+	display: flex;
+	flex-direction: column;
+	gap: var(--sp-5);
+}
+
 /* Two columns of fields; `Field span={2}` spans the full row. */
 .form-grid {
 	display: grid;
