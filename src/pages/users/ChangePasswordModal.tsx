@@ -6,7 +6,6 @@ import { useEnterKeyNav } from "../../hooks/useEnterKeyNav";
 import { api, errMsg } from "../../lib/api";
 import { type User, useAuthStore } from "../../stores/authStore";
 import { useT } from "../../i18n/useT";
-import { translateError } from "../../i18n/error";
 
 const FORM_ID = "change-password-form";
 const MIN_LEN = 8; // keep in sync with MIN_PASSWORD_LEN in auth.rs
@@ -132,7 +131,7 @@ export function ChangePasswordModal({ user, onClose, forced = false }: Props) {
               {t("password.intro")}
             </div>
           )}
-          {error && <div className="error">{translateError(error)}</div>}
+          {error && <div className="error">{error}</div>}
           <Field label={t("password.current")}>
             <input
               className="field__input"
