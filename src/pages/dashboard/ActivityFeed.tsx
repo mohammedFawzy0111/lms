@@ -3,6 +3,7 @@ import { Card } from "../../components/ui/Card";
 import { timeAgo } from "../../lib/format";
 import { describeAction } from "./constants";
 import type { RecentActivityEntry } from "./types";
+import { useT } from "../../i18n/useT";
 
 export function ActivityFeed({
 	entries,
@@ -11,20 +12,19 @@ export function ActivityFeed({
 	entries: RecentActivityEntry[];
 	loading: boolean;
 }) {
+	const t = useT();
 	return (
-		<Card title="Recent activity" icon={<Activity size={14} />}>
+		<Card title={t("dashboard.activity.title")} icon={<Activity size={14} />}>
 			{loading ? (
-				<p className="dash-empty">Loading...</p>
+				<p className="dash-empty">{t("common.loading")}</p>
 			) : entries.length === 0 ? (
-				<p className="dash-empty">
-					Activity from you and your team will show up here.
-				</p>
+				<p className="dash-empty">{t("dashboard.activity.empty")}</p>
 			) : (
 				<ul className="feed">
 					{entries.map((a, i) => (
 						<li key={i} className="feed__row">
 							<span>
-								<strong>{a.username ?? "System"}</strong>{" "}
+								<strong>{a.username ?? t("dashboard.activity.system")}</strong>{" "}
 								{describeAction(a.action)}
 							</span>
 							<time className="feed__time">{timeAgo(a.created_at)}</time>

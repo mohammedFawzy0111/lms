@@ -1,32 +1,35 @@
+import { type TKey, translate, currentLanguage } from "../../i18n";
+
 /** audit_log.action -> a phrase that follows the person's name ("Sara <phrase>"). */
-export const ACTION_LABELS: Record<string, string> = {
-	login: "signed in",
-	logout: "signed out",
-	password_changed: "changed their password",
-	user_created: "created a user",
-	user_activated: "enabled a user",
-	user_deactivated: "disabled a user",
-	patient_created: "registered a patient",
-	patient_updated: "updated a patient",
-	patient_deleted: "deleted a patient",
-	request_created: "created a lab request",
-	request_deleted: "deleted a lab request",
-	request_status_changed: "changed a request's status",
-	request_item_status_changed: "changed a test's status",
-	results_finalized: "finalized results",
-	investigation_created: "added a test",
-	investigation_updated: "edited a test",
-	investigation_deleted: "removed a test",
-	profile_created: "added a test profile",
-	profile_updated: "edited a test profile",
-	profile_deleted: "removed a test profile",
-	invoice_created: "created an invoice",
-	invoice_adjusted: "adjusted an invoice",
-	payment_recorded: "recorded a payment",
+export const ACTION_KEYS: Record<string, TKey> = {
+	login: "activity.login",
+	logout: "activity.logout",
+	password_changed: "activity.password_changed",
+	user_created: "activity.user_created",
+	user_activated: "activity.user_activated",
+	user_deactivated: "activity.user_deactivated",
+	patient_created: "activity.patient_created",
+	patient_updated: "activity.patient_updated",
+	patient_deleted: "activity.patient_deleted",
+	request_created: "activity.request_created",
+	request_deleted: "activity.request_deleted",
+	request_status_changed: "activity.request_status_changed",
+	request_item_status_changed: "activity.request_item_status_changed",
+	results_finalized: "activity.results_finalized",
+	investigation_created: "activity.investigation_created",
+	investigation_updated: "activity.investigation_updated",
+	investigation_deleted: "activity.investigation_deleted",
+	profile_created: "activity.profile_created",
+	profile_updated: "activity.profile_updated",
+	profile_deleted: "activity.profile_deleted",
+	invoice_created: "activity.invoice_created",
+	invoice_adjusted: "activity.invoice_adjusted",
+	payment_recorded: "activity.payment_recorded",
 };
 
 export function describeAction(action: string): string {
-	return ACTION_LABELS[action] ?? action.replace(/_/g, " ");
+	const key = ACTION_KEYS[action];
+	return key ? translate(currentLanguage(), key) : action.replace(/_/g, " ");
 }
 
 /** Pending rows requested from the backend (one per test). */

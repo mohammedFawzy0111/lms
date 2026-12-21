@@ -3,6 +3,7 @@ import { Card } from "../../components/ui/Card";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import { QUEUE_VISIBLE } from "./constants";
 import type { QueueItem } from "./types";
+import { useT, useTp } from "../../i18n/useT";
 
 interface Props {
 	items: QueueItem[];
@@ -11,35 +12,37 @@ interface Props {
 	onViewAll: () => void;
 }
 
-function testSummary(tests: string[]): string {
+function testSummary(tests: string[], t: ReturnType<typeof useT>): string {
 	const shown = tests.slice(0, 2).join(", ");
-	return tests.length > 2 ? `${shown} +${tests.length - 2} more` : shown;
+	return t("dashboard.queue.moreTests", {
+		names: shown,
+		count: tests.length - 2,
+	});
 }
 
 export function WorkQueue({ items, loading, onOpen, onViewAll }: Props) {
+	const t = useT();
+	const tp = useTp();
 	const visible = items.slice(0, QUEUE_VISIBLE);
 	const hidden = items.length - visible.length;
 
 	return (
 		<Card
-			title="Waiting for results"
+			title={t("dashboard.queue.title")}
 			icon={<ClipboardList size={14} />}
 			action={
 				<button className="link-btn" onClick={onViewAll}>
-					All requests
+					{t("dashboard.queue.all")}
 				</button>
 			}
 		>
 			{loading ? (
-				<p className="dash-empty">Loading...</p>
+				<p className="dash-empty">{t("common.loading")}</p>
 			) : visible.length === 0 ? (
 				<div className="dash-empty">
-					<p>
-						Nothing is waiting. Requests show up here until all their results
-						are final.
-					</p>
+					<p>{t("dashboard.queue.empty")}</p>
 					<button className="action-btn" onClick={onViewAll}>
-						Go to requests
+						{t("dashboard.queue.goTo")}
 					</button>
 				</div>
 			) : (
@@ -56,17 +59,19 @@ export function WorkQueue({ items, loading, onOpen, onViewAll }: Props) {
 									</span>
 									<span className="cell-id">{q.request_no}</span>
 								</span>
-								<span className="queue__tests">{testSummary(q.tests)}</span>
-								{q.urgent && <StatusBadge tone="danger">Urgent</StatusBadge>}
+								<span className="queue__tests">{testSummary(q.tests, t)}</span>
+								{q.urgent && (
+									<StatusBadge tone="danger">{t("common.urgent")}</StatusBadge>
+								)}
 								<ChevronRight size={14} className="queue__go" aria-hidden />
 							</button>
 						</li>
 					))}
 					{hidden > 0 && (
 						<li className="queue__more">
-							{hidden} more request{hidden === 1 ? "" : "s"} waiting.{" "}
+							{tp("dashboard.queue.moreRequests", hidden)}{" "}
 							<button className="link-btn" onClick={onViewAll}>
-								See all
+								{t("dashboard.queue.seeAll")}
 							</button>
 						</li>
 					)}

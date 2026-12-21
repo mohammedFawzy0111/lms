@@ -9,9 +9,11 @@ import { groupQueue } from "./dashboard/queue";
 import { useDashboard } from "./dashboard/useDashboard";
 import { WorkQueue } from "./dashboard/WorkQueue";
 import "./styles/Dashboard.css";
+import { useT } from "../i18n/useT";
+import { uiLocale } from "../i18n";
 
 const TODAY = () =>
-	new Date().toLocaleDateString("en-US", {
+	new Date().toLocaleDateString(uiLocale(), {
 		weekday: "long",
 		year: "numeric",
 		month: "long",
@@ -19,6 +21,7 @@ const TODAY = () =>
 	});
 
 export default function Dashboard() {
+	const t = useT();
 	const user = useAuthStore((s) => s.session?.user);
 	const navigate = useNavigate();
 	const { stats, activity, pending, loading, error } = useDashboard();
@@ -32,8 +35,10 @@ export default function Dashboard() {
 
 	return (
 		<Page
-			title="Dashboard"
-			subtitle={`Welcome back, ${user?.full_name ?? "User"}`}
+			title={t("nav.dashboard")}
+			subtitle={t("dashboard.welcome", {
+				name: user?.full_name ?? t("dashboard.userFallback"),
+			})}
 			actionBtn={<span className="page-date">{TODAY()}</span>}
 		>
 			<div className="dash">

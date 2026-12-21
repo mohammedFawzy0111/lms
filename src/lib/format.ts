@@ -1,3 +1,5 @@
+import { currentLanguage, translate } from "../i18n";
+
 /** Regional settings (lab settings: currency + date format). Set by the settings store. */
 let regional: { currency: string; dateFormat: string } = {
 	currency: "EGP",
@@ -86,10 +88,12 @@ export function timeAgo(ts: string): string {
 	const d = parseUtc(ts);
 	if (isNaN(d.getTime())) return ts;
 	const min = Math.floor((Date.now() - d.getTime()) / 60000);
-	if (min < 1) return "just now";
-	if (min < 60) return `${min}m ago`;
+	if (min < 1) return translate(currentLanguage(), "time.justNow");
+	if (min < 60)
+		return translate(currentLanguage(), "time.minutesAgo", { count: min });
 	const hr = Math.floor(min / 60);
-	if (hr < 24) return `${hr}h ago`;
+	if (hr < 24)
+		return translate(currentLanguage(), "time.hoursAgo", { count: hr });
 	return formatDate(d);
 }
 

@@ -2,6 +2,7 @@ import { CheckCircle2, Clock } from "lucide-react";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import { money } from "../../lib/format";
 import type { DashboardStats } from "./types";
+import { useT, useTp } from "../../i18n/useT";
 
 interface Props {
 	stats: DashboardStats | null;
@@ -40,11 +41,13 @@ export function DayProgress({
 	urgentRequests,
 	urgentIsPartial,
 }: Props) {
+	const t = useT();
+	const tp = useTp();
 	if (!stats) {
 		return (
 			<section className="day card">
 				<h2 className="day__headline">
-					{loading ? "Loading..." : "Today's numbers aren't available"}
+					{loading ? t("common.loading") : t("dashboard.unavailable")}
 				</h2>
 			</section>
 		);
@@ -60,13 +63,14 @@ export function DayProgress({
 				<div className="day__top">
 					<h2 className="day__headline">
 						{waiting === 0
-							? "No tests are waiting for results"
-							: `${waiting} test${waiting === 1 ? "" : "s"} waiting for results`}
+							? t("dashboard.noneWaiting")
+							: tp("dashboard.testsWaiting", waiting)}
 					</h2>
 					{urgentRequests > 0 && (
 						<StatusBadge tone="danger">
-							{urgentRequests}
-							{urgentIsPartial ? "+" : ""} urgent
+							{t("dashboard.urgentCount", {
+								count: `${urgentRequests}${urgentIsPartial ? "+" : ""}`,
+							})}
 						</StatusBadge>
 					)}
 				</div>
@@ -74,7 +78,7 @@ export function DayProgress({
 				<div
 					className="meter"
 					role="img"
-					aria-label={`${done} completed today, ${waiting} waiting for results`}
+					aria-label={t("dashboard.meterLabel", { done, waiting })}
 				>
 					{total > 0 && (
 						<>
@@ -93,26 +97,29 @@ export function DayProgress({
 
 				<div className="day__legend">
 					<span>
-						<CheckCircle2 size={13} className="icon--done" /> {done} completed
-						today
+						<CheckCircle2 size={13} className="icon--done" />
+						{t("dashboard.completedToday", { count: done })}
 					</span>
 					<span>
-						<Clock size={13} className="icon--waiting" /> {waiting} waiting
+						<Clock size={13} className="icon--waiting" />
+						{t("dashboard.waiting", { count: waiting })}
 					</span>
 				</div>
 			</div>
 
 			<div className="day__figures">
 				<Figure
-					label="Patients today"
+					label={t("dashboard.patientsToday")}
 					value={String(stats.today_patients)}
-					note={`${stats.monthly_patients} this month`}
+					note={t("dashboard.thisMonth", { value: stats.monthly_patients })}
 				/>
 				{stats.today_revenue != null && stats.monthly_revenue != null && (
 					<Figure
-						label="Revenue today"
+						label={t("dashboard.revenueToday")}
 						value={money(stats.today_revenue)}
-						note={`${money(stats.monthly_revenue)} this month`}
+						note={t("dashboard.thisMonth", {
+							value: money(stats.monthly_revenue),
+						})}
 					/>
 				)}
 			</div>
