@@ -2,7 +2,7 @@ import { useState } from "react";
 import { DetailField } from "../../components/ui/DetailField";
 import { Modal } from "../../components/ui/Modal";
 import { dateOnly } from "../../lib/format";
-import { calcAge } from "./age";
+import { calcAge, genderLabel } from "./age";
 import type { Patient } from "./types";
 import { VisitHistory } from "./VisitHistory";
 import { useT } from "../../i18n/useT";
@@ -52,7 +52,7 @@ export function PatientDetailModal({
 					<DetailField label={t("common.age")} value={calcAge(patient)} />
 					<DetailField
 						label={t("common.gender")}
-						value={patient.gender ?? "—"}
+						value={genderLabel(patient.gender, t)}
 						capitalize
 					/>
 					<DetailField
@@ -60,7 +60,11 @@ export function PatientDetailModal({
 						value={patient.phone ?? "—"}
 						dir="ltr"
 					/>
-					<DetailField label={t("common.email")} value={patient.email ?? "—"} />
+					<DetailField
+						label={t("common.email")}
+						value={patient.email ?? "—"}
+						dir="ltr"
+					/>
 					<DetailField
 						label={t("patients.form.physician")}
 						value={patient.referring_physician ?? "—"}

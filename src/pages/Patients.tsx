@@ -37,7 +37,10 @@ export default function Patients() {
 	async function handleDelete(p: Patient) {
 		const ok = await confirm({
 			title: t("patients.delete.title"),
-			message: t("patients.delete.message"),
+			message: t("patients.delete.message", {
+				name: p.full_name,
+				no: p.patient_no,
+			}),
 			confirmLabel: t("common.delete"),
 			tone: "danger",
 		});

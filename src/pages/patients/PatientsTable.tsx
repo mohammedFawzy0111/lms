@@ -2,7 +2,7 @@ import { DataTable } from "../../components/ui/CustomTable";
 import { useT } from "../../i18n/useT";
 import { dateOnly } from "../../lib/format";
 import { useCan } from "../../lib/permissions";
-import { calcAge } from "./age";
+import { calcAge, genderLabel } from "./age";
 import type { Patient } from "./types";
 
 interface Props {
@@ -22,8 +22,6 @@ export function PatientsTable({
 }: Props) {
 	const t = useT();
 	const can = useCan();
-	const genderLabel = (g: string) =>
-		g === "male" || g === "female" ? t(`gender.${g}`) : g;
 
 	return (
 		<DataTable
@@ -58,7 +56,10 @@ export function PatientsTable({
 						<span className="cell-muted nowrap">
 							{calcAge(p)}
 							{p.gender && (
-								<span className="capitalize"> · {genderLabel(p.gender)}</span>
+								<span className="capitalize">
+									{" "}
+									· {genderLabel(p.gender, t)}
+								</span>
 							)}
 						</span>
 					),

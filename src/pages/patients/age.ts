@@ -1,5 +1,6 @@
 import type { Patient } from "./types";
 import { translate, translatePlural, currentLanguage } from "../../i18n";
+import { type useT } from "../../i18n/useT";
 
 /** Whole years between two dates, honouring whether the birthday has passed. */
 function yearsSince(birth: Date, now = new Date()): number {
@@ -21,8 +22,20 @@ export function calcAge(
 			: translatePlural(currentLanguage(), "age.years", yearsSince(birth));
 	}
 	if (p.age_override != null) {
-		const years = translatePlural(currentLanguage(), "age.years", p.age_override);
-		return translate(currentLanguage(), "age.estimated", {age: years});
+		const years = translatePlural(
+			currentLanguage(),
+			"age.years",
+			p.age_override,
+		);
+		return translate(currentLanguage(), "age.estimated", { age: years });
 	}
 	return "—";
 }
+
+export const genderLabel = (
+	g: string | null | undefined,
+	t: ReturnType<typeof useT>,
+): string => {
+	if (!g) return "—";
+	return g === "male" || g === "female" ? t(`gender.${g}`) : g;
+};
