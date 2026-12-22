@@ -108,6 +108,7 @@ export function BackupCard({ settings }: { settings: LabSettings }) {
 							value={backupDir}
 							readOnly
 							placeholder={t("settings.backup.folderPlaceholder")}
+							dir="ltr"
 						/>
 						<button className="action-btn" onClick={pickBackupDir}>
 							{t("settings.backup.chooseFolder")}

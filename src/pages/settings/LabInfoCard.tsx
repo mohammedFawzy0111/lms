@@ -23,6 +23,7 @@ export function LabInfoCard({ form, onChange }: Props) {
 						value={form.lab_name}
 						placeholder={t("settings.info.labNamePlaceholder")}
 						onChange={(e) => onChange("lab_name", e.target.value)}
+						dir="auto"
 					/>
 				</Field>
 				<Field label={t("settings.info.address")} span={2}>
@@ -31,6 +32,7 @@ export function LabInfoCard({ form, onChange }: Props) {
 						value={form.lab_address}
 						placeholder={t("settings.info.addressPlaceholder")}
 						onChange={(e) => onChange("lab_address", e.target.value)}
+						dir="auto"
 					/>
 				</Field>
 				<Field label={t("settings.info.phone")}>
@@ -39,6 +41,7 @@ export function LabInfoCard({ form, onChange }: Props) {
 						value={form.lab_phone}
 						placeholder="+1 555 000 0000"
 						onChange={(e) => onChange("lab_phone", e.target.value)}
+						dir="ltr"
 					/>
 				</Field>
 				<Field label={t("settings.info.email")}>
@@ -48,6 +51,7 @@ export function LabInfoCard({ form, onChange }: Props) {
 						value={form.lab_email}
 						placeholder="lab@example.com"
 						onChange={(e) => onChange("lab_email", e.target.value)}
+						dir="ltr"
 					/>
 				</Field>
 			</div>

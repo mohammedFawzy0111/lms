@@ -37,7 +37,7 @@ export function RegionalCard({ form, onChange }: Props) {
 					>
 						{CURRENCIES.map((c) => (
 							<option key={c.value} value={c.value}>
-								{c.label}
+								{c.labelKey}
 							</option>
 						))}
 					</select>
