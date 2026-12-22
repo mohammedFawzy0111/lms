@@ -72,7 +72,7 @@ export function SettingsEditor({ settings }: { settings: LabSettings }) {
 				canWrite ? (
 					<button className="save-btn" onClick={save} disabled={saving}>
 						<Save size={13} />
-						{saving ? t("common.saving") : t("settings.saveChanges")}
+						{saving ? t("common.saving") : t("common.saveChanges")}
 					</button>
 				) : undefined
 			}

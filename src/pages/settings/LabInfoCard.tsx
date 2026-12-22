@@ -26,7 +26,7 @@ export function LabInfoCard({ form, onChange }: Props) {
 						dir="auto"
 					/>
 				</Field>
-				<Field label={t("settings.info.address")} span={2}>
+				<Field label={t("common.address")} span={2}>
 					<input
 						className="field__input"
 						value={form.lab_address}
@@ -35,7 +35,7 @@ export function LabInfoCard({ form, onChange }: Props) {
 						dir="auto"
 					/>
 				</Field>
-				<Field label={t("settings.info.phone")}>
+				<Field label={t("common.phone")}>
 					<input
 						className="field__input"
 						value={form.lab_phone}
@@ -44,7 +44,7 @@ export function LabInfoCard({ form, onChange }: Props) {
 						dir="ltr"
 					/>
 				</Field>
-				<Field label={t("settings.info.email")}>
+				<Field label={t("common.email")}>
 					<input
 						className="field__input"
 						type="email"

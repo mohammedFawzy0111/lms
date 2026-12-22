@@ -27,8 +27,8 @@ export default function Patients() {
 	useEffect(() => {
 		const delay = firstLoad.current ? 0 : 250;
 		firstLoad.current = false;
-		const t = setTimeout(() => load(query), delay);
-		return () => clearTimeout(t);
+		const timer = setTimeout(() => load(query), delay);
+		return () => clearTimeout(timer);
 	}, [query, load]);
 
 	async function handleDelete(p: Patient) {
