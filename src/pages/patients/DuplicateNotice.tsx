@@ -1,3 +1,4 @@
+import { useT, useTp } from "../../i18n/useT";
 import type { DuplicateWarning } from "./types";
 
 interface Props {
@@ -7,33 +8,29 @@ interface Props {
 }
 
 export function DuplicateNotice({ matches, onCancel, onContinue }: Props) {
+	const tp = useTp();
+	const t = useT();
 	return (
 		<div className="dupe-warning">
-			<strong>
-				Heads up - found {matches.length} possible match
-				{matches.length > 1 ? "es" : ""}:
-			</strong>
-			<p className="dupe-warning__hint">
-				This could be the same person, or a different family member sharing
-				contact info. Review before continuing.
-			</p>
+			<strong>{tp("patients.dupe.found", matches.length)}</strong>
+			<p className="dupe-warning__hint">{t("patients.dupe.hint")}</p>
 			<ul>
 				{matches.map((d) => (
 					<li key={d.patient_id}>
-						{<span dir="auto">{d.full_name}</span>} ({d.patient_no}) — matched
-						on{" "}
+						<span dir="auto">{d.full_name}</span> ({d.patient_no}) —{" "}
+						{t("patients.dupe.matchedOn")}{" "}
 						{d.matched_on === "phone"
-							? "same phone number"
-							: "same name & date of birth"}
+							? t("patients.dupe.phone")
+							: t("patients.dupe.nameDob")}
 					</li>
 				))}
 			</ul>
 			<div className="dupe-warning__actions">
 				<button className="action-btn" onClick={onCancel}>
-					Cancel
+					{t("common.cancel")}
 				</button>
 				<button className="save-btn" onClick={onContinue}>
-					Continue Anyway
+					{t("common.continueAnyway")}
 				</button>
 			</div>
 		</div>

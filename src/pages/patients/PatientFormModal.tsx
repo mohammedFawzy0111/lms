@@ -4,6 +4,7 @@ import { Modal } from "../../components/ui/Modal";
 import { api, errMsg } from "../../lib/api";
 import { DuplicateNotice } from "./DuplicateNotice";
 import type { DuplicateWarning, NewPatient, Patient } from "./types";
+import { useT } from "../../i18n/useT";
 
 interface Props {
 	patient: Patient | null;
@@ -43,6 +44,7 @@ function toPayload(d: Draft): NewPatient {
 }
 
 export function PatientFormModal({ patient, onClose, onSaved }: Props) {
+	const t = useT();
 	const isEdit = !!patient;
 	const [form, setForm] = useState<Draft>({
 		full_name: patient?.full_name ?? "",
@@ -113,18 +115,26 @@ export function PatientFormModal({ patient, onClose, onSaved }: Props) {
 		<Modal
 			size="wide"
 			onClose={onClose}
-			title={isEdit ? `Edit Patient — ${patient!.patient_no}` : "New Patient"}
+			title={
+				isEdit
+					? t("patients.edit.title", { no: patient!.patient_no })
+					: t("patients.new.title")
+			}
 			footer={
 				<>
 					<button className="action-btn" onClick={onClose}>
-						Cancel
+						{t("common.cancel")}
 					</button>
 					<button
 						className="save-btn"
 						onClick={submit}
 						disabled={saving || !form.full_name.trim()}
 					>
-						{saving ? "Saving..." : isEdit ? "Save Changes" : "Create Patient"}
+						{saving
+							? t("common.saving")
+							: isEdit
+								? t("common.saveChanges")
+								: t("patients.create")}
 					</button>
 				</>
 			}
@@ -144,28 +154,28 @@ export function PatientFormModal({ patient, onClose, onSaved }: Props) {
 				)}
 
 				<div className="modal-grid modal-grid--3">
-					<Field label="Full Name *" span={2}>
+					<Field label={t("patients.form.fullName")} span={2}>
 						<input
 							className="field__input"
 							value={form.full_name}
-							placeholder="Jane Doe"
+							placeholder={t("patients.ph.name")}
 							dir="auto"
 							onChange={(e) => set("full_name", e.target.value)}
 						/>
 					</Field>
-					<Field label="Gender">
+					<Field label={t("common.gender")}>
 						<select
 							className="field__input"
 							value={form.gender}
 							onChange={(e) => set("gender", e.target.value)}
 						>
 							<option value="">—</option>
-							<option value="male">Male</option>
-							<option value="female">Female</option>
+							<option value="male">{t("gender.male")}</option>
+							<option value="female">{t("gender.female")}</option>
 						</select>
 					</Field>
 
-					<Field label="Date of Birth">
+					<Field label={t("patients.form.dob")}>
 						<input
 							className="field__input"
 							type="date"
@@ -176,11 +186,13 @@ export function PatientFormModal({ patient, onClose, onSaved }: Props) {
 					<Field
 						label={
 							<>
-								Age{" "}
+								{t("common.age")}{" "}
 								{form.date_of_birth ? (
-									<span className="cell-muted">(auto from DOB)</span>
+									<span className="cell-muted">
+										{t("patients.form.ageAuto")}
+									</span>
 								) : (
-									"(if DOB unknown)"
+									t("patients.form.ageUnknown")
 								)}
 							</>
 						}
@@ -191,53 +203,55 @@ export function PatientFormModal({ patient, onClose, onSaved }: Props) {
 							min={0}
 							max={150}
 							value={form.date_of_birth ? "" : form.age}
-							placeholder="e.g. 45"
+							placeholder={t("patients.ph.age")}
 							disabled={!!form.date_of_birth}
 							onChange={(e) => set("age", e.target.value)}
 						/>
 					</Field>
-					<Field label="Phone">
+					<Field label={t("common.phone")}>
 						<input
 							className="field__input"
 							value={form.phone}
-							placeholder="+1 555 000 0000"
+							placeholder={t("patients.ph.phone")}
 							onChange={(e) => set("phone", e.target.value)}
+							dir="ltr"
 						/>
 					</Field>
 
-					<Field label="Email">
+					<Field label={t("common.email")}>
 						<input
 							className="field__input"
 							type="email"
 							value={form.email}
-							placeholder="jane@example.com"
+							placeholder={t("patients.ph.email")}
 							onChange={(e) => set("email", e.target.value)}
+							dir="ltr"
 						/>
 					</Field>
-					<Field label="Address" span={2}>
+					<Field label={t("common.address")} span={2}>
 						<input
 							className="field__input"
 							value={form.address}
-							placeholder="123 Main St"
+							placeholder={t("patients.ph.address")}
 							dir="auto"
 							onChange={(e) => set("address", e.target.value)}
 						/>
 					</Field>
 
-					<Field label="Referring Physician">
+					<Field label={t("patients.form.physician")}>
 						<input
 							className="field__input"
 							value={form.referring_physician}
-							placeholder="Dr. Smith"
+							placeholder={t("patients.ph.physician")}
 							dir="auto"
 							onChange={(e) => set("referring_physician", e.target.value)}
 						/>
 					</Field>
-					<Field label="Notes" span={3}>
+					<Field label={t("common.notes")} span={3}>
 						<textarea
 							className="field__input field__textarea"
 							value={form.notes}
-							placeholder="Optional notes..."
+							placeholder={t("patients.form.notesPlaceholder")}
 							dir="auto"
 							onChange={(e) => set("notes", e.target.value)}
 						/>

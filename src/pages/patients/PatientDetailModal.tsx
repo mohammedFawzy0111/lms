@@ -5,6 +5,7 @@ import { dateOnly } from "../../lib/format";
 import { calcAge } from "./age";
 import type { Patient } from "./types";
 import { VisitHistory } from "./VisitHistory";
+import { useT } from "../../i18n/useT";
 
 type Tab = "info" | "visits";
 
@@ -15,6 +16,7 @@ export function PatientDetailModal({
 	patient: Patient;
 	onClose: () => void;
 }) {
+	const t = useT();
 	const [tab, setTab] = useState<Tab>("info");
 
 	return (
@@ -29,42 +31,54 @@ export function PatientDetailModal({
 			}
 			footer={
 				<button className="action-btn" onClick={onClose}>
-					Close
+					{t("common.close")}
 				</button>
 			}
 		>
 			<div className="detail-tabs">
-				{(["info", "visits"] as const).map((t) => (
+				{(["info", "visits"] as const).map((k) => (
 					<button
-						key={t}
-						className={`detail-tab ${tab === t ? "detail-tab--active" : ""}`}
-						onClick={() => setTab(t)}
+						key={k}
+						className={`detail-tab ${tab === k ? "detail-tab--active" : ""}`}
+						onClick={() => setTab(k)}
 					>
-						{t === "info" ? "Patient Info" : "Visit History"}
+						{k === "info" ? t("patients.tab.info") : t("patients.tab.visits")}
 					</button>
 				))}
 			</div>
 
 			{tab === "info" ? (
 				<div className="detail-grid">
-					<DetailField label="Age" value={calcAge(patient)} />
+					<DetailField label={t("common.age")} value={calcAge(patient)} />
 					<DetailField
-						label="Gender"
+						label={t("common.gender")}
 						value={patient.gender ?? "—"}
 						capitalize
 					/>
-					<DetailField label="Phone" value={patient.phone ?? "—"} />
-					<DetailField label="Email" value={patient.email ?? "—"} />
 					<DetailField
-						label="Referring Physician"
+						label={t("common.phone")}
+						value={patient.phone ?? "—"}
+						dir="ltr"
+					/>
+					<DetailField label={t("common.email")} value={patient.email ?? "—"} />
+					<DetailField
+						label={t("patients.form.physician")}
 						value={patient.referring_physician ?? "—"}
 					/>
 					<DetailField
-						label="Registered"
+						label={t("common.registered")}
 						value={dateOnly(patient.created_at)}
 					/>
-					<DetailField label="Address" value={patient.address ?? "—"} full />
-					<DetailField label="Notes" value={patient.notes ?? "—"} full />
+					<DetailField
+						label={t("common.address")}
+						value={patient.address ?? "—"}
+						full
+					/>
+					<DetailField
+						label={t("common.notes")}
+						value={patient.notes ?? "—"}
+						full
+					/>
 				</div>
 			) : (
 				<VisitHistory patient={patient} />

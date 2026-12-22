@@ -10,8 +10,11 @@ import { PatientsTable } from "./patients/PatientsTable";
 import type { Patient } from "./patients/types";
 import { usePatientList } from "./patients/usePatientList";
 import "./styles/Patients.css";
+import { useT, useTp } from "../i18n/useT";
 
 export default function Patients() {
+	const t = useT();
+	const tp = useTp();
 	const confirm = useConfirm();
 	const { patients, loading, error, setError, load, reload, showMore, limit } =
 		usePatientList();
@@ -33,9 +36,9 @@ export default function Patients() {
 
 	async function handleDelete(p: Patient) {
 		const ok = await confirm({
-			title: "Delete patient",
-			message: `Delete patient ${p.full_name} (${p.patient_no})? This cannot be undone.`,
-			confirmLabel: "Delete",
+			title: t("patients.delete.title"),
+			message: t("patients.delete.message"),
+			confirmLabel: t("common.delete"),
 			tone: "danger",
 		});
 		if (!ok) return;
@@ -49,12 +52,12 @@ export default function Patients() {
 
 	return (
 		<Page
-			title="Patients"
-			subtitle={`${patients.length} patient${patients.length !== 1 ? "s" : ""}`}
+			title={t("nav.patients")}
+			subtitle={tp("patients.count", patients.length)}
 			actionBtn={
 				can("patient.write") ? (
 					<button className="save-btn" onClick={() => setForm("new")}>
-						+ New Patient
+						{t("patients.new")}
 					</button>
 				) : undefined
 			}
@@ -62,7 +65,7 @@ export default function Patients() {
 			<div className="toolbar">
 				<input
 					className="field__input search"
-					placeholder="Search by name, patient ID, or phone..."
+					placeholder={t("patients.search")}
 					value={query}
 					dir="auto"
 					onChange={(e) => setQuery(e.target.value)}

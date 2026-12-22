@@ -1,4 +1,5 @@
 import type { Patient } from "./types";
+import { translate, translatePlural, currentLanguage } from "../../i18n";
 
 /** Whole years between two dates, honouring whether the birthday has passed. */
 function yearsSince(birth: Date, now = new Date()): number {
@@ -15,8 +16,13 @@ export function calcAge(
 ): string {
 	if (p.date_of_birth) {
 		const birth = new Date(p.date_of_birth);
-		return isNaN(birth.getTime()) ? "—" : `${yearsSince(birth)}y`;
+		return isNaN(birth.getTime())
+			? "—"
+			: translatePlural(currentLanguage(), "age.years", yearsSince(birth));
 	}
-	if (p.age_override != null) return `${p.age_override}y (est.)`;
+	if (p.age_override != null) {
+		const years = translatePlural(currentLanguage(), "age.years", p.age_override);
+		return translate(currentLanguage(), "age.estimated", {age: years});
+	}
 	return "—";
 }

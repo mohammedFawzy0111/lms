@@ -1,4 +1,5 @@
 import { DataTable } from "../../components/ui/CustomTable";
+import { useT } from "../../i18n/useT";
 import { dateOnly } from "../../lib/format";
 import { useCan } from "../../lib/permissions";
 import { calcAge } from "./age";
@@ -19,25 +20,28 @@ export function PatientsTable({
 	onEdit,
 	onDelete,
 }: Props) {
+	const t = useT();
 	const can = useCan();
+	const genderLabel = (g: string) =>
+		g === "male" || g === "female" ? t(`gender.${g}`) : g;
 
 	return (
 		<DataTable
 			rows={rows}
 			loadingState={loading}
 			getRowKey={(p) => p.id}
-			emptyState="No patients found."
+			emptyState={t("patients.empty")}
 			columns={[
 				{
 					key: "patient_no",
-					header: "Patient ID",
+					header: t("patients.col.id"),
 					cell: (p) => (
 						<span className="font-mono cell-muted">{p.patient_no}</span>
 					),
 				},
 				{
 					key: "full_name",
-					header: "Name",
+					header: t("patients.col.name"),
 					cell: (p) => (
 						<div className="user-cell">
 							<div className="user-avatar">
@@ -49,25 +53,29 @@ export function PatientsTable({
 				},
 				{
 					key: "age_gender",
-					header: "Age / Gender",
+					header: t("patients.col.ageGender"),
 					cell: (p) => (
 						<span className="cell-muted nowrap">
 							{calcAge(p)}
-							{p.gender && <span className="capitalize"> · {p.gender}</span>}
+							{p.gender && (
+								<span className="capitalize"> · {genderLabel(p.gender)}</span>
+							)}
 						</span>
 					),
 				},
 				{
 					key: "phone",
-					header: "Phone",
+					header: t("common.phone"),
 					className: "col-hide-sm",
 					cell: (p) => (
-						<span className="cell-muted nowrap">{p.phone || "—"}</span>
+						<span className="cell-muted nowrap" dir="ltr">
+							{p.phone || "—"}
+						</span>
 					),
 				},
 				{
 					key: "referring_physician",
-					header: "Physician",
+					header: t("patients.col.physician"),
 					className: "col-hide-sm",
 					cell: (p) => (
 						<span className="cell-muted">{p.referring_physician || "—"}</span>
@@ -75,7 +83,7 @@ export function PatientsTable({
 				},
 				{
 					key: "created_at",
-					header: "Registered",
+					header: t("common.registered"),
 					className: "col-hide-sm",
 					cell: (p) => (
 						<span className="cell-muted nowrap">{dateOnly(p.created_at)}</span>
@@ -83,20 +91,20 @@ export function PatientsTable({
 				},
 				{
 					key: "actions",
-					header: "Actions",
+					header: t("common.actions"),
 					cell: (p) => (
 						<div className="row-actions">
 							<button className="action-btn" onClick={() => onView(p)}>
-								View
+								{t("common.view")}
 							</button>
 							{can("patient.write") ? (
 								<button className="action-btn" onClick={() => onEdit(p)}>
-									Edit
+									{t("common.edit")}
 								</button>
 							) : undefined}
 							{can("patient.delete") ? (
 								<button className="action-btn" onClick={() => onDelete(p)}>
-									Delete
+									{t("common.delete")}
 								</button>
 							) : undefined}
 						</div>
