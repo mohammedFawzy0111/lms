@@ -1,4 +1,5 @@
-import { STATUS_LABELS, STATUSES } from "./constants";
+import { useT } from "../../i18n/useT";
+import { STATUS_KEY, STATUSES } from "./constants";
 
 export function StatusSelect({
 	value,
@@ -9,6 +10,7 @@ export function StatusSelect({
 	onChange: (status: string) => void;
 	disabled?: boolean;
 }) {
+	const t = useT();
 	return (
 		<select
 			className="field__input"
@@ -18,7 +20,7 @@ export function StatusSelect({
 		>
 			{STATUSES.map((s) => (
 				<option key={s} value={s}>
-					{STATUS_LABELS[s]}
+					{t(STATUS_KEY[s])}
 				</option>
 			))}
 		</select>

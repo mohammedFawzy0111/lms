@@ -8,6 +8,7 @@ import { dateOnly, money } from "../../lib/format";
 import { useCan } from "../../lib/permissions";
 import { StatusSelect } from "./StatusSelect";
 import type { ReportLogEntry, RequestDetail } from "./types";
+import { useT } from "../../i18n/useT";
 
 interface Props {
 	requestId: string;
@@ -23,6 +24,7 @@ export function RequestDetailModal({
 	onChanged,
 	onPrint,
 }: Props) {
+	const t = useT();
 	const navigate = useNavigate();
 	const [detail, setDetail] = useState<RequestDetail | null>(null);
 	const [history, setHistory] = useState<ReportLogEntry[]>([]);
@@ -67,23 +69,19 @@ export function RequestDetailModal({
 	return (
 		<Modal
 			size="wide"
-			title={
-				detail
-					? `${detail.request_no} — ${detail.patient.full_name}`
-					: "Lab Request"
-			}
+			title={detail ? t("requests.detail.title") : "Lab Request"}
 			onClose={onClose}
 			footer={
 				<>
 					<button className="action-btn" onClick={onClose}>
-						Close
+						{t("common.close")}
 					</button>
 					{detail && can("billing.read") && (
 						<button
 							className="action-btn"
 							onClick={() => navigate(`/billing?request=${detail.id}`)}
 						>
-							💳 Billing
+							{`💳 ${t("nav.billing")}`}
 						</button>
 					)}
 				</>
@@ -93,32 +91,41 @@ export function RequestDetailModal({
 				{error && <div className="error">{error}</div>}
 
 				{!detail ? (
-					!error && <div className="loading">Loading...</div>
+					!error && <div className="loading">{t("common.loading")}</div>
 				) : (
 					<>
 						<div className="detail-grid">
 							<DetailField
-								label="Patient ID"
+								label={t("patients.col.id")}
 								value={detail.patient.patient_no}
 							/>
 							<DetailField
-								label="Priority"
-								value={detail.priority}
-								capitalize
+								label={t("common.priority")}
+								value={
+									detail.priority === "urgent"
+										? t("common.urgent")
+										: t("common.normal")
+								}
 							/>
 							<DetailField
-								label="Request Date"
+								label={t("requests.detail.requestDate")}
 								value={dateOnly(detail.request_date)}
 							/>
 							<DetailField
-								label="Collection Date"
+								label={t("requests.collectionDate")}
 								value={dateOnly(detail.collection_date)}
 							/>
-							<DetailField label="Due Date" value={dateOnly(detail.due_date)} />
-							<DetailField label="Notes" value={detail.notes ?? "—"} />
+							<DetailField
+								label={t("requests.dueDate")}
+								value={dateOnly(detail.due_date)}
+							/>
+							<DetailField
+								label={t("common.notes")}
+								value={detail.notes ?? "—"}
+							/>
 						</div>
 
-						<Field label="Overall Request Status">
+						<Field label={t("requests.detail.overallStatus")}>
 							<StatusSelect
 								value={detail.status}
 								onChange={changeStatus}
@@ -126,14 +133,14 @@ export function RequestDetailModal({
 							/>
 						</Field>
 
-						<Field label="Test Items">
+						<Field label={t("requests.detail.items")}>
 							<table className="mini-table">
 								<thead>
 									<tr>
-										<th>Code</th>
-										<th>Test</th>
-										<th>Price</th>
-										<th>Status</th>
+										<th>{t("common.code")}</th>
+										<th>{t("common.test")}</th>
+										<th>{t("common.price")}</th>
+										<th>{t("common.status")}</th>
 									</tr>
 								</thead>
 								<tbody>
@@ -156,26 +163,30 @@ export function RequestDetailModal({
 						</Field>
 
 						{history.length > 0 && (
-							<Field label={`Print History (${history.length})`}>
+							<Field
+								label={t("requests.detail.printHistory", {
+									count: history.length,
+								})}
+							>
 								<table className="mini-table">
 									<thead>
 										<tr>
-											<th>Printed By</th>
-											<th>Date & Time</th>
+											<th>{t("requests.detail.printedBy")}</th>
+											<th>{t("requests.detail.dateTime")}</th>
 											<th></th>
 										</tr>
 									</thead>
 									<tbody>
 										{history.map((h) => (
 											<tr key={h.id}>
-												<td>{h.generated_by_name ?? "Unknown"}</td>
+												<td>{h.generated_by_name ?? t("common.unknown")}</td>
 												<td className="cell-muted">{h.generated_at}</td>
 												<td>
 													<button
 														className="action-btn"
 														onClick={() => onPrint(detail.id)}
 													>
-														Reprint
+														{t("requests.detail.reprint")}
 													</button>
 												</td>
 											</tr>

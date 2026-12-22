@@ -4,15 +4,18 @@ import { CatTabs } from "../components/ui/CatTabs";
 import { Page } from "../components/ui/Page";
 import { ShowMore } from "../components/ui/ShowMore";
 import { openReportsWindow, openReportWindow } from "../lib/printWindow";
-import { STATUS_LABELS, STATUSES } from "./requests/constants";
+import { STATUS_KEY, STATUSES } from "./requests/constants";
 import { NewRequestModal } from "./requests/NewRequestModal";
 import { RequestDetailModal } from "./requests/RequestDetailModal";
 import { RequestsTable } from "./requests/RequestsTable";
 import { useRequestList } from "./requests/useRequestList";
 import "./styles/Requests.css";
 import { useCan } from "../lib/permissions";
+import { useT, useTp } from "../i18n/useT";
 
 export default function Requests() {
+	const t = useT();
+	const tp = useTp();
 	const navigate = useNavigate();
 	const { requests, loading, error, load, reload, showMore, limit } =
 		useRequestList();
@@ -30,9 +33,13 @@ export default function Requests() {
 	useEffect(() => {
 		const delay = firstLoad.current ? 0 : 200;
 		firstLoad.current = false;
-		const t = setTimeout(() => load(statusFilter, query), delay);
-		return () => clearTimeout(t);
+		const timer = setTimeout(() => load(statusFilter, query), delay);
+		return () => clearTimeout(timer);
 	}, [statusFilter, query, load]);
+
+	const statusLabels = Object.fromEntries(
+		STATUSES.map((s) => [s, t(STATUS_KEY[s])]),
+	);
 
 	// Drop selections that are no longer in the list (after a filter or search change),
 	// so "Print Selected" can't print requests the user can't see.
@@ -59,18 +66,18 @@ export default function Requests() {
 
 	return (
 		<Page
-			title="Lab Requests"
-			subtitle={`${requests.length} request${requests.length !== 1 ? "s" : ""}`}
+			title={t("requests.title")}
+			subtitle={tp("requests.count", requests.length)}
 			actionBtn={
 				<>
 					{selectedIds.size > 0 && (
 						<button className="action-btn" onClick={printSelected}>
-							Print Selected({selectedIds.size})
+							{t("requests.printSelected", { count: selectedIds.size })}
 						</button>
 					)}
 					{can("request.create") ? (
 						<button className="save-btn" onClick={() => setShowNew(true)}>
-							+ New Request
+							{t("requests.new")}
 						</button>
 					) : undefined}
 				</>
@@ -79,12 +86,12 @@ export default function Requests() {
 			<div className="toolbar">
 				<CatTabs
 					categories={STATUSES}
-					categoriesLabels={STATUS_LABELS}
+					categoriesLabels={statusLabels}
 					onSelect={setStatusFilter}
 				/>
 				<input
 					className="field__input search"
-					placeholder="Search patient, request #..."
+					placeholder={t("requests.search")}
 					value={query}
 					dir="auto"
 					onChange={(e) => setQuery(e.target.value)}

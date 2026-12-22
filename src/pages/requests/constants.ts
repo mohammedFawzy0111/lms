@@ -10,14 +10,6 @@ export const STATUSES = [
 	"cancelled",
 ];
 
-export const STATUS_LABELS: Record<string, string> = {
-	pending: "Pending",
-	sample_collected: "Sample Collected",
-	in_progress: "In Progress",
-	completed: "Completed",
-	delivered: "Delivered",
-	cancelled: "Cancelled",
-};
 export const STATUS_KEY: Record<string, TKey> = {
 	pending: "reqStatus.pending",
 	sample_collected: "reqStatus.sample_collected",
@@ -26,6 +18,7 @@ export const STATUS_KEY: Record<string, TKey> = {
 	delivered: "reqStatus.delivered",
 	cancelled: "reqStatus.cancelled",
 };
+
 export const STATUS_TONES: Record<string, Tone> = {
 	pending: "default",
 	sample_collected: "info",

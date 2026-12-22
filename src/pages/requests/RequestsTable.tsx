@@ -1,7 +1,8 @@
 import { DataTable } from "../../components/ui/CustomTable";
 import { StatusBadge } from "../../components/ui/StatusBadge";
+import { useT, useTp } from "../../i18n/useT";
 import { dateOnly } from "../../lib/format";
-import { STATUS_LABELS, STATUS_TONES } from "./constants";
+import { STATUS_KEY, STATUS_TONES } from "./constants";
 import type { LabRequest } from "./types";
 
 interface Props {
@@ -25,6 +26,8 @@ export function RequestsTable({
 	onResults,
 	onPrint,
 }: Props) {
+	const t = useT();
+	const tp = useTp();
 	return (
 		<DataTable
 			rows={rows}
@@ -33,7 +36,7 @@ export function RequestsTable({
 			rowClassName={(r) =>
 				selectedIds.has(r.id) ? "row--selected" : undefined
 			}
-			emptyState="No requests found."
+			emptyState={t("requests.empty")}
 			columns={[
 				{
 					key: "select",
@@ -55,12 +58,12 @@ export function RequestsTable({
 				},
 				{
 					key: "request_no",
-					header: "Request #",
+					header: t("requests.col.no"),
 					cell: (r) => <span className="font-mono">{r.request_no}</span>,
 				},
 				{
 					key: "patient_name",
-					header: "Patient",
+					header: t("requests.col.patient"),
 					cell: (r) => (
 						<div className="user-cell">
 							<div className="user-avatar">
@@ -75,35 +78,35 @@ export function RequestsTable({
 				},
 				{
 					key: "item_count",
-					header: "Tests",
+					header: t("requests.col.tests"),
 					cell: (r) => (
 						<span className="badge-count">
-							{r.item_count} test{r.item_count !== 1 ? "s" : ""}
+							{tp("requests.count", r.item_count)}
 						</span>
 					),
 				},
 				{
 					key: "priority",
-					header: "Priority",
+					header: t("common.priority"),
 					cell: (r) =>
 						r.priority === "urgent" ? (
-							<StatusBadge tone="danger">Urgent</StatusBadge>
+							<StatusBadge tone="danger">{t("common.urgent")}</StatusBadge>
 						) : (
-							<span className="cell-muted">Normal</span>
+							<span className="cell-muted">{t("common.normal")}</span>
 						),
 				},
 				{
 					key: "status",
-					header: "Status",
+					header: t("common.status"),
 					cell: (r) => (
 						<StatusBadge tone={STATUS_TONES[r.status] ?? "default"}>
-							{STATUS_LABELS[r.status] ?? r.status}
+							{STATUS_KEY[r.status] ? t(STATUS_KEY[r.status]) : r.status}
 						</StatusBadge>
 					),
 				},
 				{
 					key: "request_date",
-					header: "Requested",
+					header: t("requests.col.requested"),
 					className: "col-hide-sm",
 					cell: (r) => (
 						<span className="cell-muted nowrap">
@@ -113,17 +116,17 @@ export function RequestsTable({
 				},
 				{
 					key: "actions",
-					header: "Actions",
+					header: t("common.actions"),
 					cell: (r) => (
 						<div className="row-actions">
 							<button className="action-btn" onClick={() => onView(r.id)}>
-								View
+								{t("common.view")}
 							</button>
 							<button className="action-btn" onClick={() => onResults(r.id)}>
-								Results
+								{t("common.results")}
 							</button>
 							<button className="action-btn" onClick={() => onPrint(r.id)}>
-								Print
+								{t("common.print")}
 							</button>
 						</div>
 					),

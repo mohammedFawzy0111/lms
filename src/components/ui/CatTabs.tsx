@@ -1,6 +1,7 @@
 import type { MouseEvent, WheelEvent } from "react";
 import { useRef, useState } from "react";
 import "../styles/CatTabs.css";
+import { useT } from "../../i18n/useT";
 
 export interface CatTabsProps {
 	categories: string[];
@@ -13,6 +14,7 @@ export function CatTabs({
 	categoriesLabels,
 	onSelect,
 }: CatTabsProps) {
+	const t = useT();
 	const [selected, setSelected] = useState<string>("");
 	const listRef = useRef<HTMLDivElement>(null);
 
@@ -49,7 +51,7 @@ export function CatTabs({
 
 	return (
 		<div className="cat-tabs" role="tablist" ref={listRef} onWheel={onWheel}>
-			{tab("", "All")}
+			{tab("", t("common.all"))}
 			{categories.map((s) => tab(s, categoriesLabels[s] ?? s))}
 		</div>
 	);

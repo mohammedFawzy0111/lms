@@ -14,6 +14,7 @@ import type {
 	TestOption,
 } from "./types";
 import { EMPTY_NEW_PATIENT } from "./types";
+import { useT } from "../../i18n/useT";
 
 interface Props {
 	onClose: () => void;
@@ -31,6 +32,7 @@ const emptyOrder = {
 };
 
 export function NewRequestModal({ onClose, onSaved }: Props) {
+	const t = useT();
 	const [mode, setMode] = useState<Mode>("existing");
 	const [patient, setPatient] = useState<PatientHit | null>(null);
 	const [newPatient, setNewPatient] =
@@ -57,7 +59,7 @@ export function NewRequestModal({ onClose, onSaved }: Props) {
 					}),
 					api<ProfileSummary[]>("cmd_list_profiles"),
 				]);
-				const activeIds = new Set(allTests.map((t) => t.id));
+				const activeIds = new Set(allTests.map((test) => test.id));
 				const expanded = await Promise.all(
 					list
 						.filter((p) => p.is_active)
@@ -116,10 +118,11 @@ export function NewRequestModal({ onClose, onSaved }: Props) {
 
 	async function submit() {
 		setError(null);
-		if (selected.size === 0) return setError("Select at least one test");
-		if (mode === "existing" && !patient) return setError("Select a patient");
+		if (selected.size === 0) return setError(t("requests.err.noTests"));
+		if (mode === "existing" && !patient)
+			return setError(t("requests.err.noPatient"));
 		if (mode === "new" && !newPatient.full_name.trim())
-			return setError("Patient name is required");
+			return setError(t("requests.err.noName"));
 
 		const shared = {
 			investigation_ids: Array.from(selected),
@@ -164,15 +167,15 @@ export function NewRequestModal({ onClose, onSaved }: Props) {
 	return (
 		<Modal
 			size="wide"
-			title="New Lab Request"
+			title={t("requests.new.title")}
 			onClose={onClose}
 			footer={
 				<>
 					<button className="action-btn" onClick={onClose}>
-						Cancel
+						{t("common.cancel")}
 					</button>
 					<button className="save-btn" onClick={submit} disabled={saving}>
-						{saving ? "Creating..." : "Create Request"}
+						{saving ? t("requests.creating") : t("requests.create")}
 					</button>
 				</>
 			}
@@ -184,8 +187,8 @@ export function NewRequestModal({ onClose, onSaved }: Props) {
 					value={mode}
 					onChange={setMode}
 					options={[
-						{ value: "existing", label: "Existing Patient" },
-						{ value: "new", label: "Register New Patient" },
+						{ value: "existing", label: t("requests.mode.existing") },
+						{ value: "new", label: t("requests.mode.new") },
 					]}
 				/>
 
@@ -199,17 +202,17 @@ export function NewRequestModal({ onClose, onSaved }: Props) {
 				)}
 
 				<div className="modal-grid">
-					<Field label="Priority">
+					<Field label={t("common.priority")}>
 						<select
 							className="field__input"
 							value={order.priority}
 							onChange={(e) => setOrderField({ priority: e.target.value })}
 						>
-							<option value="normal">Normal</option>
-							<option value="urgent">Urgent</option>
+							<option value="normal">{t("common.normal")}</option>
+							<option value="urgent">{t("common.urgent")}</option>
 						</select>
 					</Field>
-					<Field label="Collection Date">
+					<Field label={t("requests.collectionDate")}>
 						<input
 							className="field__input"
 							type="date"
@@ -219,7 +222,7 @@ export function NewRequestModal({ onClose, onSaved }: Props) {
 							}
 						/>
 					</Field>
-					<Field label="Due Date">
+					<Field label={t("requests.dueDate")}>
 						<input
 							className="field__input"
 							type="date"
@@ -227,7 +230,7 @@ export function NewRequestModal({ onClose, onSaved }: Props) {
 							onChange={(e) => setOrderField({ dueDate: e.target.value })}
 						/>
 					</Field>
-					<Field label="Notes">
+					<Field label={t("common.notes")}>
 						<input
 							className="field__input"
 							value={order.notes}

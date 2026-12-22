@@ -1,4 +1,5 @@
 import { Field } from "../../components/ui/Field";
+import { useT } from "../../i18n/useT";
 import type { NewPatientForm } from "./types";
 
 interface Props {
@@ -8,29 +9,30 @@ interface Props {
 
 /** Minimal registration fields shown when creating a request for a new patient. */
 export function NewPatientFields({ value, onChange }: Props) {
+	const t = useT();
 	return (
 		<div className="modal-grid modal-grid--3">
-			<Field label="Full Name *" span={2}>
+			<Field label={t("patients.form.fullName")} span={2}>
 				<input
 					className="field__input"
 					value={value.full_name}
 					dir="auto"
 					onChange={(e) => onChange({ full_name: e.target.value })}
-					placeholder="Jane Doe"
+					placeholder={t("patients.ph.name")}
 				/>
 			</Field>
-			<Field label="Gender">
+			<Field label={t("common.gender")}>
 				<select
 					className="field__input"
 					value={value.gender}
 					onChange={(e) => onChange({ gender: e.target.value })}
 				>
 					<option value="">—</option>
-					<option value="male">Male</option>
-					<option value="female">Female</option>
+					<option value="male">{t("gender.male")}</option>
+					<option value="female">{t("gender.female")}</option>
 				</select>
 			</Field>
-			<Field label="Date of Birth">
+			<Field label={t("patients.form.dob")}>
 				<input
 					className="field__input"
 					type="date"
@@ -39,7 +41,7 @@ export function NewPatientFields({ value, onChange }: Props) {
 				/>
 			</Field>
 			<Field
-				label={`Age ${value.date_of_birth ? "(auto)" : "(if DOB unknown)"}`}
+				label={`${t("common.age")} ${value.date_of_birth ? t("patients.form.ageAuto") : t("patients.form.ageUnknown")}`}
 			>
 				<input
 					className="field__input"
@@ -54,11 +56,12 @@ export function NewPatientFields({ value, onChange }: Props) {
 					}
 				/>
 			</Field>
-			<Field label="Phone">
+			<Field label={t("common.phone")}>
 				<input
 					className="field__input"
 					value={value.phone}
 					onChange={(e) => onChange({ phone: e.target.value })}
+					dir="ltr"
 				/>
 			</Field>
 		</div>

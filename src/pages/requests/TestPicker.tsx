@@ -3,6 +3,7 @@ import { Field } from "../../components/ui/Field";
 import { Segmented } from "../../components/ui/Segmented";
 import { money } from "../../lib/format";
 import type { ProfileOption, TestOption } from "./types";
+import { useT, useTp } from "../../i18n/useT";
 
 interface Props {
 	tests: TestOption[];
@@ -22,11 +23,13 @@ export function TestPicker({
 	onToggleTest,
 	onToggleProfile,
 }: Props) {
+	const t = useT();
+	const tp = useTp();
 	const [tab, setTab] = useState<Tab>("profiles");
 
 	const total = tests
-		.filter((t) => selected.has(t.id))
-		.reduce((sum, t) => sum + t.cost, 0);
+		.filter((test) => selected.has(test.id))
+		.reduce((sum, test) => sum + test.cost, 0);
 	const isProfileChecked = (p: ProfileOption) =>
 		p.investigation_ids.length > 0 &&
 		p.investigation_ids.every((id) => selected.has(id));
@@ -35,14 +38,17 @@ export function TestPicker({
 		<Field>
 			<div className="section-head">
 				<span className="field__label">
-					Select Tests ({selected.size} selected — {money(total)})
+					{t("requests.tests.select", {
+						selected: selected.size,
+						total: money(total),
+					})}
 				</span>
 				<Segmented<Tab>
 					value={tab}
 					onChange={setTab}
 					options={[
-						{ value: "profiles", label: "Profiles & Panels" },
-						{ value: "individual", label: "Individual Tests" },
+						{ value: "profiles", label: t("requests.tests.profiles") },
+						{ value: "individual", label: t("requests.tests.individual") },
 					]}
 				/>
 			</div>
@@ -51,8 +57,7 @@ export function TestPicker({
 				{tab === "profiles" ? (
 					profiles.length === 0 ? (
 						<p className="test-picker__empty">
-							No profiles available yet. Switch to Individual Tests, or create
-							one in Investigations.
+							{t("requests.tests.noProfiles")}
 						</p>
 					) : (
 						profiles.map((p) => (
@@ -69,22 +74,22 @@ export function TestPicker({
 									)}
 								</span>
 								<span className="badge-count">
-									{p.test_count} {p.test_count === 1 ? "test" : "tests"}
+									{tp("requests.testCount", p.test_count)}
 								</span>
 							</label>
 						))
 					)
 				) : (
-					tests.map((t) => (
-						<label key={t.id} className="test-picker__item">
+					tests.map((test) => (
+						<label key={test.id} className="test-picker__item">
 							<input
 								type="checkbox"
-								checked={selected.has(t.id)}
-								onChange={() => onToggleTest(t.id)}
+								checked={selected.has(test.id)}
+								onChange={() => onToggleTest(test.id)}
 							/>
-							<span className="cell-id">{t.test_code}</span>
-							<span className="grow">{t.test_name}</span>
-							<span className="cell-muted">{money(t.cost)}</span>
+							<span className="cell-id">{test.test_code}</span>
+							<span className="grow">{test.test_name}</span>
+							<span className="cell-muted">{money(test.cost)}</span>
 						</label>
 					))
 				)}
