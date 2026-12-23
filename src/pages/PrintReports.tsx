@@ -8,12 +8,15 @@ import { ReportSheet } from "./print/report/ReportSheet";
 import { usePrintData } from "./print/report/usePrintData";
 import { usePrintLayout } from "./print/report/usePrintLayout";
 import "./styles/PrintReports.css";
+import { useT, useTp } from "../i18n/useT";
 
 /**
  * /print/:requestId     one report
  * /print?ids=a,b,c      several reports in one window, each starting on its own page
  */
 export default function PrintReport() {
+	const t = useT();
+	const tp = useTp();
 	const { requestId } = useParams<{ requestId: string }>();
 	const [search] = useSearchParams();
 	const idsParam = search.get("ids") ?? "";
@@ -28,12 +31,9 @@ export default function PrintReport() {
 	const printedAt = useMemo(() => new Date(), []);
 
 	if (loading)
-		return (
-			<PrintMessage>
-				Loading {ids.length > 1 ? "reports" : "report"}...
-			</PrintMessage>
-		);
-	if (items.length === 0) return <PrintMessage>Report not found.</PrintMessage>;
+		return <PrintMessage>{tp("print.loading", ids.length)}</PrintMessage>;
+	if (items.length === 0)
+		return <PrintMessage>{t("print.notFound")}</PrintMessage>;
 
 	const { top, bottom, left, right } = layout.margins;
 	// The margins live in @page so they repeat on every printed page, not just the first.
@@ -51,9 +51,11 @@ export default function PrintReport() {
 
 	return (
 		<PrintFrame
-			title="Print preview"
+			title={t("print.preview")}
 			reference={
-				many ? `${items.length} reports` : items[0].data.results.request_no
+				many
+					? tp("print.reportCount", items.length)
+					: items[0].data.results.request_no
 			}
 			pageCss={pageCss}
 			onPrint={handlePrint}
@@ -72,8 +74,7 @@ export default function PrintReport() {
 			{failed.length > 0 && (
 				<div className="no-print">
 					<Notice tone="error">
-						{failed.length} of {ids.length} reports could not be loaded and are
-						not included.
+						{t("print.failed", { failed: failed.length, total: ids.length })}
 					</Notice>
 				</div>
 			)}

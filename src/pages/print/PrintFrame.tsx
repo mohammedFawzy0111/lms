@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { closeThisWindow } from "../../lib/printWindow";
 import "../styles/Print.css";
+import { useT } from "../../i18n/useT";
 
 interface Props {
 	/** "Print preview" style heading and a small reference (request or receipt number). */
@@ -28,9 +29,10 @@ export function PrintFrame({
 	extra,
 	pageCss,
 	onPrint,
-	printLabel = "Print",
+	printLabel,
 	children,
 }: Props) {
+	const t = useT();
 	return (
 		<div className="print-root">
 			<style>{pageCss}</style>
@@ -43,10 +45,10 @@ export function PrintFrame({
 					{controls}
 					<div className="print-toolbar__actions">
 						<button className="print-btn" onClick={closeThisWindow}>
-							Close
+							{t("common.close")}
 						</button>
 						<button className="print-btn print-btn--primary" onClick={onPrint}>
-							{printLabel}
+							{printLabel ?? t("common.print")}
 						</button>
 					</div>
 				</div>
@@ -56,7 +58,9 @@ export function PrintFrame({
 					</div>
 				)}
 			</header>
-			<main className="print-desk">{children}</main>
+			<main className="print-desk" dir="ltr">
+				{children}
+			</main>
 		</div>
 	);
 }

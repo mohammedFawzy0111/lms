@@ -8,11 +8,13 @@ import {
 	ReceiptSheet,
 } from "./print/receipt/ReceiptSheet";
 import "./styles/PrintReceipt.css";
+import { useT } from "../i18n/useT";
 
 // 80 mm wide, as tall as the receipt needs; margin 0 because thermal printers add their own.
 const PAGE_CSS = "@page { size: 80mm auto; margin: 0; }";
 
 export default function PrintReceipt() {
+	const t = useT();
 	const { paymentId } = useParams<{ paymentId: string }>();
 	const [payment, setPayment] = useState<ReceiptPayment | null>(null);
 	const [lab, setLab] = useState<ReceiptLab | null>(null);
@@ -42,13 +44,13 @@ export default function PrintReceipt() {
 		};
 	}, [paymentId]);
 
-	if (loading) return <PrintMessage>Loading receipt...</PrintMessage>;
+	if (loading) return <PrintMessage>{t("print.loadingReceipt")}</PrintMessage>;
 	if (!payment)
-		return <PrintMessage>{error ?? "Receipt not found."}</PrintMessage>;
+		return <PrintMessage>{error ?? t("print.receiptNotFound")}</PrintMessage>;
 
 	return (
 		<PrintFrame
-			title="Receipt preview"
+			title={t("print.receiptPreview")}
 			reference={payment.receipt_no}
 			pageCss={PAGE_CSS}
 			onPrint={() => window.print()}
