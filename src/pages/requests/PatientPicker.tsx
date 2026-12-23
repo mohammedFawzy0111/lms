@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Field } from "../../components/ui/Field";
 import { api } from "../../lib/api";
 import type { PatientHit } from "./types";
+import { useT } from "../../i18n/useT";
 
 interface Props {
 	selected: PatientHit | null;
@@ -10,6 +11,7 @@ interface Props {
 
 /** Search-as-you-type picker for an existing patient. */
 export function PatientPicker({ selected, onSelect }: Props) {
+	const t = useT();
 	const [query, setQuery] = useState("");
 	const [results, setResults] = useState<PatientHit[]>([]);
 	const seq = useRef(0);
@@ -19,7 +21,7 @@ export function PatientPicker({ selected, onSelect }: Props) {
 			setResults([]);
 			return;
 		}
-		const t = setTimeout(async () => {
+		const timer = setTimeout(async () => {
 			const id = ++seq.current;
 			try {
 				const rows = await api<PatientHit[]>("cmd_search_patients", {
@@ -31,7 +33,7 @@ export function PatientPicker({ selected, onSelect }: Props) {
 				if (id === seq.current) setResults([]);
 			}
 		}, 200);
-		return () => clearTimeout(t);
+		return () => clearTimeout(timer);
 	}, [query]);
 
 	function choose(p: PatientHit) {
@@ -41,7 +43,7 @@ export function PatientPicker({ selected, onSelect }: Props) {
 	}
 
 	return (
-		<Field label="Search Patient">
+		<Field label={t("requests.picker.label")}>
 			{selected ? (
 				<div className="selected-patient">
 					<span>
@@ -49,7 +51,7 @@ export function PatientPicker({ selected, onSelect }: Props) {
 						<span className="cell-id">({selected.patient_no})</span>
 					</span>
 					<button className="action-btn" onClick={() => onSelect(null)}>
-						Change
+						{t("common.change")}
 					</button>
 				</div>
 			) : (
@@ -59,7 +61,7 @@ export function PatientPicker({ selected, onSelect }: Props) {
 						value={query}
 						dir="auto"
 						onChange={(e) => setQuery(e.target.value)}
-						placeholder="Type name, ID, or phone..."
+						placeholder={t("requests.picker.placeholder")}
 					/>
 					{results.length > 0 && (
 						<div className="patient-results">
@@ -69,7 +71,7 @@ export function PatientPicker({ selected, onSelect }: Props) {
 									className="patient-results__item"
 									onClick={() => choose(p)}
 								>
-									{<span dir="auto">{p.full_name}</span>}{" "}
+									<span dir="auto">{p.full_name}</span>{" "}
 									<span className="cell-id">({p.patient_no})</span>
 								</div>
 							))}

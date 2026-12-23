@@ -81,7 +81,7 @@ export function RequestsTable({
 					header: t("requests.col.tests"),
 					cell: (r) => (
 						<span className="badge-count">
-							{tp("requests.count", r.item_count)}
+							{tp("requests.testCount", r.item_count)}
 						</span>
 					),
 				},

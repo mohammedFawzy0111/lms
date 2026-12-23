@@ -69,7 +69,11 @@ export function RequestDetailModal({
 	return (
 		<Modal
 			size="wide"
-			title={detail ? t("requests.detail.title") : "Lab Request"}
+			title={
+				detail
+					? `${detail.request_no} — ${detail.patient.full_name}`
+					: t("requests.detail.title")
+			}
 			onClose={onClose}
 			footer={
 				<>
