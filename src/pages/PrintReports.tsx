@@ -59,7 +59,9 @@ export default function PrintReport() {
 			}
 			pageCss={pageCss}
 			onPrint={handlePrint}
-			printLabel={many ? `Print ${items.length} reports` : "Print / Save PDF"}
+			printLabel={
+				many ? tp("print.printMany", items.length) : t("print.printSavePdf")
+			}
 			controls={<ModeSwitch mode={layout.mode} onChange={layout.setMode} />}
 			extra={
 				layout.mode === "template" ? (
