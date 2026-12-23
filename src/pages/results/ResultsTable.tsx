@@ -127,7 +127,7 @@ export function ResultsTable({ rows, editFor, onEdit, saving, onSave }: Props) {
 					cell: (r) => (
 						<input
 							className="field__input result-input"
-							placeholder="Optional..."
+							placeholder={t("results.ph.notes")}
 							value={editFor(r).notes}
 							disabled={isFinal(r) || !canWrite}
 							onChange={(e) =>
@@ -141,9 +141,9 @@ export function ResultsTable({ rows, editFor, onEdit, saving, onSave }: Props) {
 					header: t("common.status"),
 					cell: (r) =>
 						isFinal(r) ? (
-							<StatusBadge tone="success">Final</StatusBadge>
+							<StatusBadge tone="success">{t("results.final")}</StatusBadge>
 						) : (
-							<StatusBadge>Draft</StatusBadge>
+							<StatusBadge>{t("results.draft")}</StatusBadge>
 						),
 				},
 				{
@@ -159,14 +159,14 @@ export function ResultsTable({ rows, editFor, onEdit, saving, onSave }: Props) {
 									disabled={!!saving}
 									onClick={() => onSave(r, true)}
 								>
-									{mine ? "..." : "Draft"}
+									{mine ? "..." : t("results.saveDraft")}
 								</button>
 								<button
 									className="save-btn"
 									disabled={!!saving}
 									onClick={() => onSave(r, false)}
 								>
-									{mine ? "..." : "Finalize"}
+									{mine ? "..." : t("results.finalize")}
 								</button>
 							</div>
 						);
