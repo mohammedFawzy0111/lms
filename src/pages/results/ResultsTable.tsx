@@ -1,5 +1,6 @@
 import { DataTable } from "../../components/ui/CustomTable";
 import { StatusBadge } from "../../components/ui/StatusBadge";
+import { useT } from "../../i18n/useT";
 import { useCan } from "../../lib/permissions";
 import { FLAGS, TEXT_OPTIONS } from "./constants";
 import { type Edit, isFinal, isNumeric, type TestResult } from "./types";
@@ -30,6 +31,7 @@ function FlagCell({ flag }: { flag: string | null }) {
 }
 
 export function ResultsTable({ rows, editFor, onEdit, saving, onSave }: Props) {
+	const t = useT();
 	const can = useCan();
 	const canWrite = can("result.write");
 
@@ -38,11 +40,11 @@ export function ResultsTable({ rows, editFor, onEdit, saving, onSave }: Props) {
 			rows={rows}
 			getRowKey={(r) => r.request_item_id}
 			rowClassName={(r) => (isFinal(r) ? "row--finalized" : undefined)}
-			emptyState="No tests on this request."
+			emptyState={t("results.empty")}
 			columns={[
 				{
 					key: "test",
-					header: "Test",
+					header: t("common.test"),
 					cell: (r) => (
 						<div className="cell-stack">
 							<span className="cell-id">{r.test_code}</span>
@@ -52,7 +54,7 @@ export function ResultsTable({ rows, editFor, onEdit, saving, onSave }: Props) {
 				},
 				{
 					key: "result",
-					header: "Result",
+					header: t("results.col.result"),
 					className: "result-input-cell",
 					cell: (r) =>
 						isNumeric(r) ? (
@@ -66,6 +68,7 @@ export function ResultsTable({ rows, editFor, onEdit, saving, onSave }: Props) {
 								onChange={(e) =>
 									onEdit(r.request_item_id, "numeric_value", e.target.value)
 								}
+								dir="ltr"
 							/>
 						) : (
 							<select
@@ -75,6 +78,7 @@ export function ResultsTable({ rows, editFor, onEdit, saving, onSave }: Props) {
 								onChange={(e) =>
 									onEdit(r.request_item_id, "text_value", e.target.value)
 								}
+								dir="ltr"
 							>
 								<option value="">—</option>
 								{TEXT_OPTIONS.map((o) => (
@@ -87,15 +91,19 @@ export function ResultsTable({ rows, editFor, onEdit, saving, onSave }: Props) {
 				},
 				{
 					key: "unit",
-					header: "Unit",
-					cell: (r) => <span className="cell-muted">{r.unit ?? "—"}</span>,
+					header: t("results.col.unit"),
+					cell: (r) => (
+						<span className="cell-muted" dir="ltr">
+							{r.unit ?? "—"}
+						</span>
+					),
 				},
 				{
 					key: "reference",
-					header: "Reference Range",
+					header: t("results.col.reference"),
 					cell: (r) => (
 						<div className="cell-stack">
-							<span className="cell-muted">
+							<span className="cell-muted" dir="ltr">
 								{r.ref_min != null && r.ref_max != null
 									? `${r.ref_min} – ${r.ref_max}`
 									: "—"}
@@ -110,12 +118,12 @@ export function ResultsTable({ rows, editFor, onEdit, saving, onSave }: Props) {
 				},
 				{
 					key: "flag",
-					header: "Flag",
+					header: t("results.col.flag"),
 					cell: (r) => <FlagCell flag={r.flag} />,
 				},
 				{
 					key: "notes",
-					header: "Notes",
+					header: t("common.notes"),
 					cell: (r) => (
 						<input
 							className="field__input result-input"
@@ -130,7 +138,7 @@ export function ResultsTable({ rows, editFor, onEdit, saving, onSave }: Props) {
 				},
 				{
 					key: "status",
-					header: "Status",
+					header: t("common.status"),
 					cell: (r) =>
 						isFinal(r) ? (
 							<StatusBadge tone="success">Final</StatusBadge>
@@ -140,7 +148,7 @@ export function ResultsTable({ rows, editFor, onEdit, saving, onSave }: Props) {
 				},
 				{
 					key: "actions",
-					header: "Actions",
+					header: t("common.actions"),
 					cell: (r) => {
 						if (isFinal(r) || !canWrite) return null;
 						const mine = saving === r.request_item_id;

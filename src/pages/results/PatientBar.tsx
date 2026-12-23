@@ -1,21 +1,25 @@
-import { calcAge } from "../patients/age";
+import { useT } from "../../i18n/useT";
+import { calcAge, genderLabel } from "../patients/age";
 import type { RequestResultsView } from "./types";
 
 export function PatientBar({ data }: { data: RequestResultsView }) {
+	const t = useT();
 	const hasAge = data.patient_dob || data.patient_age != null;
 	return (
 		<div className="results-patient-bar">
 			<span>
-				Patient: <strong dir="auto">{data.patient_name}</strong>
+				{t("requests.col.patient")}:{" "}
+				<strong dir="auto">{data.patient_name}</strong>
 			</span>
 			{data.patient_gender && (
 				<span>
-					Gender: <strong className="capitalize">{data.patient_gender}</strong>
+					{t("common.gender")}:{" "}
+					<strong>{genderLabel(data.patient_gender, t)}</strong>
 				</span>
 			)}
 			{hasAge && (
 				<span>
-					Age:{" "}
+					{t("common.age")}:{" "}
 					<strong>
 						{calcAge({
 							date_of_birth: data.patient_dob,

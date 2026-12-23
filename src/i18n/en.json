@@ -29,6 +29,14 @@
 	"common.change": "Change",
 	"common.test": "Test",
 	"common.unknown": "Unknown",
+	"common.back": "← Back",
+
+	"ageGroup.neonate": "Neonate",
+	"ageGroup.infant": "Infant",
+	"ageGroup.child": "Child",
+	"ageGroup.adolescent": "Adolescent",
+	"ageGroup.adult": "Adult",
+	"ageGroup.elderly": "Elderly",
 
 	"time.justNow": "Just now",
 	"time.minutesAgo": "{count}m ago",
@@ -36,6 +44,7 @@
 
 	"gender.male": "Male",
 	"gender.female": "Female",
+	"gender.any": "Any",
 
 	"nav.dashboard": "Dashboard",
 	"nav.requests": "Requests",
@@ -243,6 +252,25 @@
 	"requests.detail.printedBy": "Printed By",
 	"requests.detail.dateTime": "Date & Time",
 	"requests.detail.reprint": "Reprint",
+
+	"results.title": "Results Entry",
+	"results.loading": "Loading results...",
+	"results.notFound": "Request not found",
+	"results.printReport": "🖨 Print Report",
+	"results.finalizing": "Finalizing...",
+	"results.finalizeAll": "Finalize All Results",
+	"results.empty": "No tests on this request.",
+	"results.col.result": "Result",
+	"results.col.unit": "Unit",
+	"results.col.reference": "Reference Range",
+	"results.col.flag": "Flag",
+	"results.ph.notes": "Optional...",
+	"results.final": "Final",
+	"results.draft": "Draft",
+	"results.saveDraft": "Draft",
+	"results.finalize": "Finalize",
+	"results.err.enterOne": "Enter a result for {name} before finalizing it.",
+	"results.err.enterMany": "Enter a result for: {names}",
 
 	"settings.subtitle": "Configure laboratory information and preferences",
 	"settings.saved": "Settings saved successfully",

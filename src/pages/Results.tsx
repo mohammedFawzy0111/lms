@@ -6,8 +6,10 @@ import { ResultsTable } from "./results/ResultsTable";
 import { useResultsEntry } from "./results/useResultsEntry";
 import "./styles/Results.css";
 import { useCan } from "../lib/permissions";
+import { useT } from "../i18n/useT";
 
 export default function Results() {
+	const t = useT();
 	const { requestId } = useParams<{ requestId: string }>();
 	const navigate = useNavigate();
 	const {
@@ -27,17 +29,17 @@ export default function Results() {
 	if (!data) {
 		return (
 			<Page
-				title="Results Entry"
+				title={t("results.title")}
 				actionBtn={
 					<button className="action-btn" onClick={() => navigate("/requests")}>
-						← Back
+						{t("common.back")}
 					</button>
 				}
 			>
 				{loading ? (
-					<div className="loading">Loading results...</div>
+					<div className="loading">{t("results.loading")}</div>
 				) : (
-					<div className="error">{error ?? "Request not found"}</div>
+					<div className="error">{error ?? t("results.notFound")}</div>
 				)}
 			</Page>
 		);
@@ -45,19 +47,19 @@ export default function Results() {
 
 	return (
 		<Page
-			title="Results Entry"
+			title={t("results.title")}
 			subtitle={`${data.request_no} — ${data.patient_name} (${data.patient_no})`}
 			actionBtn={
 				<>
 					<button className="action-btn" onClick={() => navigate("/requests")}>
-						← Back
+						{t("common.back")}
 					</button>
 					{allFinal && (
 						<button
 							className="action-btn"
 							onClick={() => requestId && openReportWindow(requestId)}
 						>
-							🖨 Print Report
+							{t("results.printReport")}
 						</button>
 					)}
 					{can("result.write") && (
@@ -66,7 +68,9 @@ export default function Results() {
 							onClick={finalizeAll}
 							disabled={!!saving || allFinal}
 						>
-							{saving === "all" ? "Finalizing..." : "Finalize All Results"}
+							{saving === "all"
+								? t("results.finalizing")
+								: t("results.finalizeAll")}
 						</button>
 					)}
 				</>

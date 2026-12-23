@@ -10,12 +10,14 @@ import {
 	type TestResult,
 	toEntry,
 } from "./types";
+import { useT } from "../../i18n/useT";
 
 /**
  * State and actions for entering results on one request.
  * `saving` is the request_item_id being saved, "all" while finalizing, or null.
  */
 export function useResultsEntry(requestId: string | undefined) {
+	const t = useT();
 	const [data, setData] = useState<RequestResultsView | null>(null);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
@@ -76,9 +78,7 @@ export function useResultsEntry(requestId: string | undefined) {
 	async function saveOne(r: TestResult, isDraft: boolean) {
 		const edit = editFor(r);
 		if (!isDraft && !hasValue(r, edit)) {
-			return setError(
-				`Enter a result for ${r.test_name} before finalizing it.`,
-			);
+			return setError(t("results.err.enterOne", { name: r.test_name }));
 		}
 		setSaving(r.request_item_id);
 		setError(null);
@@ -98,7 +98,9 @@ export function useResultsEntry(requestId: string | undefined) {
 		const missing = pending.filter((r) => !hasValue(r, editFor(r)));
 		if (missing.length > 0) {
 			return setError(
-				`Enter a result for: ${missing.map((m) => m.test_name).join(", ")}`,
+				t("results.err.enterMany", {
+					names: missing.map((m) => m.test_name).join(", "),
+				}),
 			);
 		}
 		setSaving("all");

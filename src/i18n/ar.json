@@ -29,6 +29,14 @@
 	"common.change": "تغيير",
 	"common.test": "التحليل",
 	"common.unknown": "غير معروف",
+	"common.back": "→ رجوع",
+
+	"ageGroup.neonate": "حديث الولادة",
+	"ageGroup.infant": "رضيع",
+	"ageGroup.child": "طفل",
+	"ageGroup.adolescent": "مراهق",
+	"ageGroup.adult": "بالغ",
+	"ageGroup.elderly": "مسن",
 
 	"time.justNow": "الآن",
 	"time.minutesAgo": "منذ {count} د",
@@ -36,6 +44,7 @@
 
 	"gender.male": "ذكر",
 	"gender.female": "أنثى",
+	"gender.any": "أي",
 
 	"nav.dashboard": "لوحة التحكم",
 	"nav.requests": "الطلبات",
@@ -271,6 +280,25 @@
 	"requests.detail.printedBy": "طُبع بواسطة",
 	"requests.detail.dateTime": "التاريخ والوقت",
 	"requests.detail.reprint": "إعادة الطباعة",
+
+	"results.title": "إدخال النتائج",
+	"results.loading": "جارٍ تحميل النتائج...",
+	"results.notFound": "الطلب غير موجود",
+	"results.printReport": "🖨 طباعة التقرير",
+	"results.finalizing": "جارٍ الاعتماد...",
+	"results.finalizeAll": "اعتماد كل النتائج",
+	"results.empty": "لا توجد تحاليل في هذا الطلب.",
+	"results.col.result": "النتيجة",
+	"results.col.unit": "الوحدة",
+	"results.col.reference": "المدى المرجعي",
+	"results.col.flag": "التنبيه",
+	"results.ph.notes": "اختياري...",
+	"results.final": "نهائي",
+	"results.draft": "مسودة",
+	"results.saveDraft": "حفظ مسودة",
+	"results.finalize": "اعتماد",
+	"results.err.enterOne": "أدخل نتيجة لـ {name} قبل اعتمادها.",
+	"results.err.enterMany": "أدخل نتيجة لـ: {names}",
 
 	"settings.subtitle": "إعداد بيانات المعمل وتفضيلات النظام",
 	"settings.saved": "تم حفظ الإعدادات بنجاح",
