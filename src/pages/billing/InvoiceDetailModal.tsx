@@ -8,6 +8,7 @@ import { ChargesTable } from "./ChargesTable";
 import { type PaymentDraft, PaymentForm } from "./PaymentForm";
 import { PaymentHistory } from "./PaymentHistory";
 import type { AdjustmentDraft, InvoiceDetail, Payment } from "./types";
+import { useT } from "../../i18n/useT";
 
 interface Props {
 	invoiceId: string;
@@ -18,6 +19,7 @@ interface Props {
 const num = (s: string) => parseFloat(s) || 0;
 
 export function InvoiceDetailModal({ invoiceId, onClose, onChanged }: Props) {
+	const t = useT();
 	const [detail, setDetail] = useState<InvoiceDetail | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [adj, setAdj] = useState<AdjustmentDraft>({
@@ -83,10 +85,10 @@ export function InvoiceDetailModal({ invoiceId, onClose, onChanged }: Props) {
 	async function recordPayment() {
 		if (!detail) return;
 		const amount = num(pay.amount);
-		if (amount <= 0) return setError("Enter a valid payment amount");
+		if (amount <= 0) return setError(t("billing.err.invalidAmount"));
 		if (amount > detail.invoice.balance + 0.005) {
 			return setError(
-				`Amount exceeds the balance (${money(detail.invoice.balance)})`,
+				t("billing.err.exceeds", { balance: money(detail.invoice.balance) }),
 			);
 		}
 		setPaying(true);
@@ -114,19 +116,19 @@ export function InvoiceDetailModal({ invoiceId, onClose, onChanged }: Props) {
 	if (!detail) {
 		return (
 			<Modal
-				title="Invoice"
+				title={t("billing.detail.title")}
 				onClose={onClose}
 				size="wide"
 				footer={
 					<button className="action-btn" onClick={onClose}>
-						Close
+						{t("common.close")}
 					</button>
 				}
 			>
 				{error ? (
 					<div className="error">{error}</div>
 				) : (
-					<div className="loading">Loading...</div>
+					<div className="loading">{t("common.loading")}</div>
 				)}
 			</Modal>
 		);
@@ -140,14 +142,13 @@ export function InvoiceDetailModal({ invoiceId, onClose, onChanged }: Props) {
 			onClose={onClose}
 			title={
 				<>
-					{invoice.invoice_no} —{" "}
-					{<span dir="auto">{invoice.patient_name}</span>}{" "}
+					{invoice.invoice_no} — <span dir="auto">{invoice.patient_name}</span>{" "}
 					<span className="cell-id">({invoice.patient_no})</span>
 				</>
 			}
 			footer={
 				<button className="action-btn" onClick={onClose}>
-					Close
+					{t("common.close")}
 				</button>
 			}
 		>
@@ -155,12 +156,16 @@ export function InvoiceDetailModal({ invoiceId, onClose, onChanged }: Props) {
 				{error && <div className="error">{error}</div>}
 
 				<section className="billing-section">
-					<h4 className="billing-section__title">Charges</h4>
+					<h4 className="billing-section__title">
+						{t("billing.detail.charges")}
+					</h4>
 					<ChargesTable items={line_items} subtotal={invoice.subtotal} />
 				</section>
 
 				<section className="billing-section">
-					<h4 className="billing-section__title">Discount, Tax &amp; Fees</h4>
+					<h4 className="billing-section__title">
+						{t("billing.detail.adjustments")}
+					</h4>
 					<AdjustmentsForm
 						value={adj}
 						onChange={setAdj}
@@ -171,19 +176,20 @@ export function InvoiceDetailModal({ invoiceId, onClose, onChanged }: Props) {
 
 				<div className="billing-summary">
 					<div>
-						<span>Total</span>
-						<strong>{money(invoice.total)}</strong>
+						<span>{t("billing.col.total")}</span>
+						<strong dir="ltr">{money(invoice.total)}</strong>
 					</div>
 					<div>
-						<span>Paid</span>
-						<strong className="amount--paid">
+						<span>{t("billing.col.paid")}</span>
+						<strong className="amount--paid" dir="ltr">
 							{money(invoice.amount_paid)}
 						</strong>
 					</div>
 					<div>
-						<span>Balance</span>
+						<span>{t("billing.col.balance")}</span>
 						<strong
 							className={invoice.balance > 0 ? "amount--due" : "cell-muted"}
+							dir="ltr"
 						>
 							{money(invoice.balance)}
 						</strong>
@@ -192,7 +198,9 @@ export function InvoiceDetailModal({ invoiceId, onClose, onChanged }: Props) {
 
 				{invoice.balance > 0 && (
 					<section className="billing-section">
-						<h4 className="billing-section__title">Record Payment</h4>
+						<h4 className="billing-section__title">
+							{t("billing.detail.recordPayment")}
+						</h4>
 						<PaymentForm
 							value={pay}
 							onChange={setPay}
@@ -204,7 +212,9 @@ export function InvoiceDetailModal({ invoiceId, onClose, onChanged }: Props) {
 
 				{payments.length > 0 && (
 					<section className="billing-section">
-						<h4 className="billing-section__title">Payment History</h4>
+						<h4 className="billing-section__title">
+							{t("billing.detail.history")}
+						</h4>
 						<PaymentHistory payments={payments} onReprint={openReceiptWindow} />
 					</section>
 				)}

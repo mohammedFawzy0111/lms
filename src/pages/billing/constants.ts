@@ -1,11 +1,13 @@
 import type { Tone } from "../../components/ui/StatusBadge";
+import type { TKey } from "../../i18n";
 
 export const STATUSES = ["unpaid", "partial", "paid"];
 
-export const STATUS_LABELS: Record<string, string> = {
-	unpaid: "Unpaid",
-	partial: "Partial",
-	paid: "Paid",
+export const STATUS_KEY: Record<string, TKey> = {
+	unpaid: "invStatus.unpaid",
+	partial: "invStatus.partial",
+	paid: "invStatus.paid",
+	cancelled: "invStatus.cancelled",
 };
 
 export const STATUS_TONES: Record<string, Tone> = {
@@ -15,9 +17,9 @@ export const STATUS_TONES: Record<string, Tone> = {
 	cancelled: "default",
 };
 
-export const PAYMENT_METHODS: { value: string; label: string }[] = [
-	{ value: "cash", label: "Cash" },
-	{ value: "card", label: "Card" },
-	{ value: "bank_transfer", label: "Bank Transfer" },
-	{ value: "other", label: "Other" },
+export const PAYMENT_METHODS: { value: string; key: TKey }[] = [
+	{ value: "cash", key: "payMethod.cash" },
+	{ value: "card", key: "payMethod.card" },
+	{ value: "bank_transfer", key: "payMethod.bank_transfer" },
+	{ value: "other", key: "payMethod.other" },
 ];

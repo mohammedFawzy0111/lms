@@ -1,4 +1,5 @@
 import { Field } from "../../components/ui/Field";
+import { useT } from "../../i18n/useT";
 import type { AdjustmentDraft } from "./types";
 
 interface Props {
@@ -9,23 +10,24 @@ interface Props {
 }
 
 export function AdjustmentsForm({ value, onChange, onApply, saving }: Props) {
+	const t = useT();
 	const set = (patch: Partial<AdjustmentDraft>) =>
 		onChange({ ...value, ...patch });
 
 	return (
 		<div className="stack">
 			<div className="modal-grid">
-				<Field label="Discount Type">
+				<Field label={t("billing.adj.discountType")}>
 					<select
 						className="field__input"
 						value={value.discountType}
 						onChange={(e) => set({ discountType: e.target.value })}
 					>
-						<option value="fixed">Fixed Amount</option>
-						<option value="percent">Percent</option>
+						<option value="fixed">{t("billing.discountType.fixed")}</option>
+						<option value="percent">{t("billing.discountType.percent")}</option>
 					</select>
 				</Field>
-				<Field label="Discount Value">
+				<Field label={t("billing.adj.discountValue")}>
 					<input
 						className="field__input"
 						type="number"
@@ -35,7 +37,7 @@ export function AdjustmentsForm({ value, onChange, onApply, saving }: Props) {
 						onChange={(e) => set({ discountValue: e.target.value })}
 					/>
 				</Field>
-				<Field label="Tax %">
+				<Field label={t("billing.adj.taxPercent")}>
 					<input
 						className="field__input"
 						type="number"
@@ -45,7 +47,7 @@ export function AdjustmentsForm({ value, onChange, onApply, saving }: Props) {
 						onChange={(e) => set({ taxPercent: e.target.value })}
 					/>
 				</Field>
-				<Field label="Additional Fees">
+				<Field label={t("billing.adj.fees")}>
 					<input
 						className="field__input"
 						type="number"
@@ -58,7 +60,7 @@ export function AdjustmentsForm({ value, onChange, onApply, saving }: Props) {
 			</div>
 			<div>
 				<button className="action-btn" onClick={onApply} disabled={saving}>
-					{saving ? "Saving..." : "Apply Adjustments"}
+					{saving ? t("common.saving") : t("billing.adj.apply")}
 				</button>
 			</div>
 		</div>

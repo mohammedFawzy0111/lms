@@ -1,7 +1,8 @@
 import { DataTable } from "../../components/ui/CustomTable";
 import { StatusBadge } from "../../components/ui/StatusBadge";
+import { useT } from "../../i18n/useT";
 import { money } from "../../lib/format";
-import { STATUS_LABELS, STATUS_TONES } from "./constants";
+import { STATUS_KEY, STATUS_TONES } from "./constants";
 import type { Invoice } from "./types";
 
 interface Props {
@@ -11,21 +12,22 @@ interface Props {
 }
 
 export function InvoicesTable({ rows, loading, onView }: Props) {
+	const t = useT();
 	return (
 		<DataTable
 			rows={rows}
 			loadingState={loading}
 			getRowKey={(inv) => inv.id}
-			emptyState="No invoices found."
+			emptyState={t("billing.empty")}
 			columns={[
 				{
 					key: "invoice_no",
-					header: "Invoice #",
+					header: t("billing.col.no"),
 					cell: (inv) => <span className="font-mono">{inv.invoice_no}</span>,
 				},
 				{
 					key: "patient_name",
-					header: "Patient",
+					header: t("requests.col.patient"),
 					cell: (inv) => (
 						<div className="cell-stack">
 							<span dir="auto">{inv.patient_name}</span>
@@ -35,24 +37,29 @@ export function InvoicesTable({ rows, loading, onView }: Props) {
 				},
 				{
 					key: "total",
-					header: "Total",
-					cell: (inv) => <span className="nowrap">{money(inv.total)}</span>,
+					header: t("billing.col.total"),
+					cell: (inv) => (
+						<span className="nowrap" dir="ltr">
+							{money(inv.total)}
+						</span>
+					),
 				},
 				{
 					key: "amount_paid",
-					header: "Paid",
+					header: t("billing.col.paid"),
 					cell: (inv) => (
-						<span className="amount--paid nowrap">
+						<span className="amount--paid nowrap" dir="ltr">
 							{money(inv.amount_paid)}
 						</span>
 					),
 				},
 				{
 					key: "balance",
-					header: "Balance",
+					header: t("billing.col.balance"),
 					cell: (inv) => (
 						<span
 							className={`nowrap ${inv.balance > 0 ? "amount--due" : "cell-muted"}`}
+							dir="ltr"
 						>
 							{money(inv.balance)}
 						</span>
@@ -60,20 +67,20 @@ export function InvoicesTable({ rows, loading, onView }: Props) {
 				},
 				{
 					key: "status",
-					header: "Status",
+					header: t("common.status"),
 					cell: (inv) => (
 						<StatusBadge tone={STATUS_TONES[inv.status] ?? "default"}>
-							{STATUS_LABELS[inv.status] ?? inv.status}
+							{STATUS_KEY[inv.status] ? t(STATUS_KEY[inv.status]) : inv.status}
 						</StatusBadge>
 					),
 				},
 				{
 					key: "actions",
-					header: "Actions",
+					header: t("common.actions"),
 					cell: (inv) => (
 						<div className="row-actions">
 							<button className="action-btn" onClick={() => onView(inv.id)}>
-								View
+								{t("common.view")}
 							</button>
 						</div>
 					),

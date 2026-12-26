@@ -1,4 +1,6 @@
-import { money } from "../../lib/format";
+import { useT } from "../../i18n/useT";
+import { formatDate, money } from "../../lib/format";
+import { PAYMENT_METHODS } from "./constants";
 import type { Payment } from "./types";
 
 interface Props {
@@ -7,14 +9,20 @@ interface Props {
 }
 
 export function PaymentHistory({ payments, onReprint }: Props) {
+	const t = useT();
+
+	function methodLabel(code: string) {
+		const m = PAYMENT_METHODS.find((m) => m.value === code);
+		return m ? t(m.key) : code;
+	}
 	return (
 		<table className="mini-table">
 			<thead>
 				<tr>
-					<th>Receipt #</th>
-					<th>Amount</th>
-					<th>Method</th>
-					<th>Date</th>
+					<th>{t("billing.history.receiptNo")}</th>
+					<th>{t("billing.pay.amount")}</th>
+					<th>{t("billing.pay.method")}</th>
+					<th>{t("common.date")}</th>
 					<th></th>
 				</tr>
 			</thead>
@@ -23,11 +31,11 @@ export function PaymentHistory({ payments, onReprint }: Props) {
 					<tr key={p.id}>
 						<td className="cell-id">{p.receipt_no}</td>
 						<td>{money(p.amount)}</td>
-						<td className="capitalize">{p.method.replace(/_/g, " ")}</td>
-						<td className="cell-muted">{p.paid_at}</td>
+						<td>{methodLabel(p.method)}</td>
+						<td className="cell-muted">{formatDate(new Date(p.paid_at))}</td>
 						<td>
 							<button className="action-btn" onClick={() => onReprint(p.id)}>
-								Reprint
+								{t("common.reprint")}
 							</button>
 						</td>
 					</tr>

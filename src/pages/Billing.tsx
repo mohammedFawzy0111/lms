@@ -3,14 +3,17 @@ import { useSearchParams } from "react-router-dom";
 import { CatTabs } from "../components/ui/CatTabs";
 import { Page } from "../components/ui/Page";
 import { ShowMore } from "../components/ui/ShowMore";
-import { STATUS_LABELS, STATUSES } from "./billing/constants";
+import { STATUS_KEY, STATUSES } from "./billing/constants";
 import { InvoiceDetailModal } from "./billing/InvoiceDetailModal";
 import { InvoicesTable } from "./billing/InvoicesTable";
 import { useInvoiceDeepLink } from "./billing/useInvoiceDeepLink";
 import { useInvoiceList } from "./billing/useInvoiceList";
 import "./styles/Billing.css";
+import { useT, useTp } from "../i18n/useT";
 
 export default function Billing() {
+	const t = useT();
+	const tp = useTp();
 	const [searchParams] = useSearchParams();
 	const { invoices, loading, error, load, reload, showMore, limit } =
 		useInvoiceList();
@@ -25,8 +28,8 @@ export default function Billing() {
 	useEffect(() => {
 		const delay = firstLoad.current ? 0 : 200;
 		firstLoad.current = false;
-		const t = setTimeout(() => load(statusFilter, query), delay);
-		return () => clearTimeout(t);
+		const timer = setTimeout(() => load(statusFilter, query), delay);
+		return () => clearTimeout(timer);
 	}, [statusFilter, query, load]);
 
 	useInvoiceDeepLink(
@@ -36,20 +39,24 @@ export default function Billing() {
 		setLinkError,
 	);
 
+	const statusLabels = Object.fromEntries(
+		STATUSES.map((s) => [s, t(STATUS_KEY[s])]),
+	);
+
 	return (
 		<Page
-			title="Billing"
-			subtitle={`${invoices.length} invoice${invoices.length !== 1 ? "s" : ""}`}
+			title={t("nav.billing")}
+			subtitle={tp("billing.count", invoices.length)}
 		>
 			<div className="toolbar">
 				<CatTabs
 					categories={STATUSES}
-					categoriesLabels={STATUS_LABELS}
+					categoriesLabels={statusLabels}
 					onSelect={setStatusFilter}
 				/>
 				<input
 					className="field__input search"
-					placeholder="Search patient, invoice #..."
+					placeholder={t("billing.search")}
 					value={query}
 					dir="auto"
 					onChange={(e) => setQuery(e.target.value)}

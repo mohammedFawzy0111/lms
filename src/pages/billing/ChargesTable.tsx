@@ -1,3 +1,4 @@
+import { useT } from "../../i18n/useT";
 import { money } from "../../lib/format";
 import type { InvoiceLineItem } from "./types";
 
@@ -8,12 +9,13 @@ export function ChargesTable({
 	items: InvoiceLineItem[];
 	subtotal: number;
 }) {
+	const t = useT();
 	return (
 		<table className="mini-table">
 			<thead>
 				<tr>
-					<th>Test</th>
-					<th>Price</th>
+					<th>{t("common.test")}</th>
+					<th>{t("common.price")}</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -26,7 +28,7 @@ export function ChargesTable({
 					</tr>
 				))}
 				<tr className="mini-table__total">
-					<td>Subtotal</td>
+					<td>{t("billing.charges.subtotal")}</td>
 					<td>{money(subtotal)}</td>
 				</tr>
 			</tbody>
