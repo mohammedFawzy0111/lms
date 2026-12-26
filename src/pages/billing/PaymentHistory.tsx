@@ -1,5 +1,5 @@
 import { useT } from "../../i18n/useT";
-import { formatDate, money } from "../../lib/format";
+import { formatDateTime, money } from "../../lib/format";
 import { PAYMENT_METHODS } from "./constants";
 import type { Payment } from "./types";
 
@@ -30,9 +30,9 @@ export function PaymentHistory({ payments, onReprint }: Props) {
 				{payments.map((p) => (
 					<tr key={p.id}>
 						<td className="cell-id">{p.receipt_no}</td>
-						<td>{money(p.amount)}</td>
+						<td dir="ltr">{money(p.amount)}</td>
 						<td>{methodLabel(p.method)}</td>
-						<td className="cell-muted">{formatDate(new Date(p.paid_at))}</td>
+						<td className="cell-muted">{formatDateTime(p.paid_at)}</td>
 						<td>
 							<button className="action-btn" onClick={() => onReprint(p.id)}>
 								{t("common.reprint")}
