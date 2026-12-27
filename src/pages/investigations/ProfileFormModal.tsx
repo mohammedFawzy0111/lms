@@ -139,8 +139,10 @@ export function ProfileFormModal({ profile, onClose, onSaved }: Props) {
 									checked={selected.has(test.id)}
 									onChange={() => toggleTest(test.id)}
 								/>
-								<span className="font-mono cell-muted">{test.test_code}</span>
-								<span>{test.test_name}</span>
+								<span className="font-mono cell-muted" dir="ltr">
+									{test.test_code}
+								</span>
+								<span dir="auto">{test.test_name}</span>
 							</label>
 						))}
 					</div>
