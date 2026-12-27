@@ -11,7 +11,7 @@ import "./styles/Users.css";
 import { useT } from "../i18n/useT";
 
 export default function Users() {
-	const t = useT()
+	const t = useT();
 	const currentUser = useAuthStore((s) => s.session?.user);
 	const { users, loading, error, setError, reload } = useUserList();
 	const [showCreate, setShowCreate] = useState(false);
@@ -37,7 +37,7 @@ export default function Users() {
 			subtitle={t("users.subtitle")}
 			actionBtn={
 				<button className="save-btn" onClick={() => setShowCreate(true)}>
-				{t("users.new")}
+					{t("users.new")}
 				</button>
 			}
 		>
