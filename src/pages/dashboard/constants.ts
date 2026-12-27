@@ -25,6 +25,10 @@ export const ACTION_KEYS: Record<string, TKey> = {
 	invoice_created: "activity.invoice_created",
 	invoice_adjusted: "activity.invoice_adjusted",
 	payment_recorded: "activity.payment_recorded",
+	investigation_enabled: "activity.investigation_enabled",
+	investigation_disabled: "activity.investigation_disabled",
+	profile_enabled: "activity.profile_enabled",
+	profile_disabled: "activity.profile_disabled",
 };
 
 export function describeAction(action: string): string {
