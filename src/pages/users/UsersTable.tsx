@@ -1,5 +1,7 @@
 import { DataTable } from "../../components/ui/CustomTable";
 import { StatusBadge } from "../../components/ui/StatusBadge";
+import { ROLE_KEY } from "../../i18n";
+import { useT } from "../../i18n/useT";
 import { dateOnly } from "../../lib/format";
 import type { User } from "../../stores/authStore";
 
@@ -22,16 +24,17 @@ export function UsersTable({
 	onToggleActive,
 	onChangePassword,
 }: Props) {
+	const t = useT();
 	return (
 		<DataTable
 			rows={rows}
 			loadingState={loading}
 			getRowKey={(u) => u.id}
-			emptyState="No users found."
+			emptyState={t("users.empty")}
 			columns={[
 				{
 					key: "full_name",
-					header: "Name",
+					header: t("patients.col.name"),
 					cell: (u) => (
 						<div className="user-cell">
 							<div className="user-avatar">
@@ -43,30 +46,34 @@ export function UsersTable({
 				},
 				{
 					key: "username",
-					header: "Username",
+					header: t("users.col.username"),
 					cell: (u) => (
-						<span className="font-mono cell-muted">{u.username}</span>
+						<span className="font-mono cell-muted" dir="ltr">
+							{u.username}
+						</span>
 					),
 				},
 				{
 					key: "role",
-					header: "Role",
+					header: t("users.col.role"),
 					cell: (u) => (
-						<span className={`role-badge role-badge--${u.role}`}>{u.role}</span>
+						<span className={`role-badge role-badge--${u.role}`}>
+							{ROLE_KEY[u.role] ? t(ROLE_KEY[u.role]) : u.role}
+						</span>
 					),
 				},
 				{
 					key: "status",
-					header: "Status",
+					header: t("common.status"),
 					cell: (u) => (
 						<StatusBadge tone={u.is_active ? "success" : "default"}>
-							{u.is_active ? "Active" : "Inactive"}
+							{u.is_active ? t("users.active") : t("users.inactive")}
 						</StatusBadge>
 					),
 				},
 				{
 					key: "created_at",
-					header: "Created",
+					header: t("users.col.created"),
 					className: "col-hide-sm",
 					cell: (u) => (
 						<span className="cell-muted nowrap">{dateOnly(u.created_at)}</span>
@@ -74,7 +81,7 @@ export function UsersTable({
 				},
 				{
 					key: "actions",
-					header: "Actions",
+					header: t("common.actions"),
 					cell: (u) => (
 						<div className="row-actions">
 							<button
@@ -82,19 +89,19 @@ export function UsersTable({
 								disabled={u.id === currentUserId}
 								title={
 									u.id === currentUserId
-										? "You can't disable your own account"
+										? t("error.cannotDisableSelf")
 										: undefined
 								}
 								onClick={() => onToggleActive(u)}
 							>
-								{u.is_active ? "Disable" : "Enable"}
+								{u.is_active ? t("users.disable") : t("users.enable")}
 							</button>
 							{u.id === currentUserId && (
 								<button
 									className="action-btn"
 									onClick={() => onChangePassword(u)}
 								>
-									Change password
+									{t("users.changePassword")}
 								</button>
 							)}
 							{currentRole === "admin" && u.role !== "admin" && (
@@ -102,7 +109,7 @@ export function UsersTable({
 									className="action-btn"
 									onClick={() => onResetPassword(u)}
 								>
-									Reset password
+									{t("users.resetPassword")}
 								</button>
 							)}
 						</div>

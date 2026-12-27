@@ -5,6 +5,7 @@ import { Notice } from "../../components/ui/Notice";
 import { useEnterKeyNav } from "../../hooks/useEnterKeyNav";
 import { api, errMsg } from "../../lib/api";
 import type { User } from "../../stores/authStore";
+import { useT } from "../../i18n/useT";
 
 const FORM_ID = "reset-password-form";
 
@@ -14,6 +15,7 @@ interface Props {
 }
 
 export function ResetPasswordModal({ user, onClose }: Props) {
+	const t = useT();
 	const [newPass, setNewPass] = useState("");
 	const [confirmPass, setConfirmPass] = useState("");
 	const [saving, setSaving] = useState(false);
@@ -23,16 +25,15 @@ export function ResetPasswordModal({ user, onClose }: Props) {
 
 	useEffect(() => {
 		if (!done) return;
-		const t = setTimeout(onClose, 1200);
-		return () => clearTimeout(t);
+		const timer = setTimeout(onClose, 1200);
+		return () => clearTimeout(timer);
 	}, [done, onClose]);
 
 	const ready = !!newPass && !!confirmPass;
 
 	async function submit() {
 		if (!ready || saving) return;
-		if (newPass !== confirmPass)
-			return setError("The new passwords don't match");
+		if (newPass !== confirmPass) return setError(t("error.passwordMismatch"));
 		setSaving(true);
 		setError(null);
 		try {
@@ -51,17 +52,17 @@ export function ResetPasswordModal({ user, onClose }: Props) {
 	return (
 		<Modal
 			size="sm"
-			title={`Reset Password — ${user.full_name}`}
+			title={t("users.reset.title", { name: user.full_name })}
 			onClose={onClose}
 			footer={
 				done ? (
 					<button className="action-btn" onClick={onClose}>
-						Close
+						{t("common.close")}
 					</button>
 				) : (
 					<>
 						<button className="action-btn" onClick={onClose}>
-							Cancel
+							{t("common.cancel")}
 						</button>
 						<button
 							className="save-btn"
@@ -69,7 +70,7 @@ export function ResetPasswordModal({ user, onClose }: Props) {
 							form={FORM_ID}
 							disabled={saving || !ready}
 						>
-							{saving ? "Saving..." : "Reset Password"}
+							{saving ? t("common.saving") : t("users.reset.submit")}
 						</button>
 					</>
 				)
@@ -77,8 +78,7 @@ export function ResetPasswordModal({ user, onClose }: Props) {
 		>
 			{done ? (
 				<Notice tone="success">
-					Password reset. {user.full_name} has been signed out and must log in
-					with the new password.
+					{t("users.reset.done", { name: user.full_name })}
 				</Notice>
 			) : (
 				<form
@@ -91,7 +91,7 @@ export function ResetPasswordModal({ user, onClose }: Props) {
 					}}
 				>
 					{error && <div className="error">{error}</div>}
-					<Field label="New Password">
+					<Field label={t("password.new")}>
 						<input
 							className="field__input"
 							type="password"
@@ -101,7 +101,7 @@ export function ResetPasswordModal({ user, onClose }: Props) {
 							onChange={(e) => setNewPass(e.target.value)}
 						/>
 					</Field>
-					<Field label="Confirm New Password">
+					<Field label={t("password.confirm")}>
 						<input
 							className="field__input"
 							type="password"

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useT } from "../../i18n/useT";
 
 // A column bound to a real field of the row. `cell` is optional.
 type DataColumn<T> = {
@@ -49,6 +50,7 @@ export function DataTable<T extends object>({
 	caption,
 	sticky = true,
 }: DataTableProps<T>) {
+	const t = useT();
 	const cols: Column<T>[] =
 		columns ??
 		Array.from(new Set(rows.flatMap((r) => Object.keys(r)))).map(
@@ -65,9 +67,9 @@ export function DataTable<T extends object>({
 	return (
 		<div className={wrapperCls}>
 			{loadingState ? (
-				<div className="loading">Loading...</div>
+				<div className="loading">{t("common.loading")}</div>
 			) : rows.length === 0 ? (
-				<div className="empty">{emptyState ?? "No data found."}</div>
+				<div className="empty">{emptyState ?? t("common.noData")}</div>
 			) : (
 				<table className={tableCls}>
 					{caption !== undefined && <caption>{caption}</caption>}

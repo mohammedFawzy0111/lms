@@ -8,6 +8,7 @@ import {
 	useState,
 } from "react";
 import { Modal } from "./Modal";
+import { useT } from "../../i18n/useT";
 
 export interface ConfirmOptions {
 	title?: string;
@@ -66,11 +67,12 @@ function ConfirmDialog({
 	options: ConfirmOptions;
 	onAnswer: (answer: boolean) => void;
 }) {
+	const t = useT();
 	const {
-		title = "Are you sure?",
+		title = t("confirm.title"),
 		message,
-		confirmLabel = "Confirm",
-		cancelLabel = "Cancel",
+		confirmLabel = t("common.confirm"),
+		cancelLabel = t("common.cancel"),
 		tone = "default",
 	} = options;
 	const cancelRef = useRef<HTMLButtonElement>(null);

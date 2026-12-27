@@ -1,3 +1,5 @@
+import { useT } from "../../i18n/useT";
+
 export const PAGE_SIZE = 100;
 
 /**
@@ -15,6 +17,7 @@ export function ShowMore({
 	loading: boolean;
 	onMore: () => void;
 }) {
+	const t = useT();
 	if (count < limit) return null;
 	return (
 		<div
@@ -26,7 +29,7 @@ export function ShowMore({
 				onClick={onMore}
 				disabled={loading}
 			>
-				{loading ? "Loading…" : `Showing ${count} — show more`}
+				{loading ? t("common.loading") : t("common.showMore", { count })}
 			</button>
 		</div>
 	);

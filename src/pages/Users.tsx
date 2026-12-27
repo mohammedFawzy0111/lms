@@ -8,8 +8,10 @@ import { ResetPasswordModal } from "./users/ResetPasswordModal";
 import { UsersTable } from "./users/UsersTable";
 import { useUserList } from "./users/useUserList";
 import "./styles/Users.css";
+import { useT } from "../i18n/useT";
 
 export default function Users() {
+	const t = useT()
 	const currentUser = useAuthStore((s) => s.session?.user);
 	const { users, loading, error, setError, reload } = useUserList();
 	const [showCreate, setShowCreate] = useState(false);
@@ -31,11 +33,11 @@ export default function Users() {
 
 	return (
 		<Page
-			title="Users"
-			subtitle="Manage system accounts"
+			title={t("nav.users")}
+			subtitle={t("users.subtitle")}
 			actionBtn={
 				<button className="save-btn" onClick={() => setShowCreate(true)}>
-					+ New User
+				{t("users.new")}
 				</button>
 			}
 		>

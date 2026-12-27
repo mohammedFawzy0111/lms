@@ -5,6 +5,8 @@ import { useEnterKeyNav } from "../../hooks/useEnterKeyNav";
 import { api, errMsg } from "../../lib/api";
 import type { User } from "../../stores/authStore";
 import { ROLES } from "./constants";
+import { useT } from "../../i18n/useT";
+import { ROLE_KEY } from "../../i18n";
 
 interface Props {
 	onClose: () => void;
@@ -14,6 +16,7 @@ interface Props {
 const FORM_ID = "create-user-form";
 
 export function CreateUserModal({ onClose, onCreated }: Props) {
+	const t = useT();
 	const [form, setForm] = useState({
 		full_name: "",
 		username: "",
@@ -50,12 +53,12 @@ export function CreateUserModal({ onClose, onCreated }: Props) {
 
 	return (
 		<Modal
-			title="New User"
+			title={t("users.new.title")}
 			onClose={onClose}
 			footer={
 				<>
 					<button className="action-btn" onClick={onClose}>
-						Cancel
+						{t("common.cancel")}
 					</button>
 					<button
 						className="save-btn"
@@ -63,7 +66,7 @@ export function CreateUserModal({ onClose, onCreated }: Props) {
 						form={FORM_ID}
 						disabled={saving || !ready}
 					>
-						{saving ? "Creating..." : "Create User"}
+						{saving ? t("requests.creating") : t("users.create")}
 					</button>
 				</>
 			}
@@ -78,40 +81,40 @@ export function CreateUserModal({ onClose, onCreated }: Props) {
 				}}
 			>
 				{error && <div className="error">{error}</div>}
-				{/* Password last, so Enter on it submits (Enter on earlier fields moves to the next one). */}
 				<div className="modal-grid">
-					<Field label="Full Name">
+					<Field label={t("users.form.fullName")}>
 						<input
 							className="field__input"
 							value={form.full_name}
-							placeholder="Dr. John Doe"
+							placeholder={t("users.ph.fullName")}
 							autoFocus
 							onChange={(e) => set("full_name", e.target.value)}
 						/>
 					</Field>
-					<Field label="Username">
+					<Field label={t("users.col.username")}>
 						<input
 							className="field__input"
 							value={form.username}
-							placeholder="jdoe"
+							placeholder={t("users.ph.username")}
 							autoComplete="off"
 							onChange={(e) => set("username", e.target.value)}
+							dir="ltr"
 						/>
 					</Field>
-					<Field label="Role">
+					<Field label={t("users.col.role")}>
 						<select
-							className="field__input capitalize"
+							className="field__input"
 							value={form.role}
 							onChange={(e) => set("role", e.target.value)}
 						>
 							{ROLES.map((r) => (
 								<option key={r} value={r}>
-									{r}
+									{ROLE_KEY[r] ? t(ROLE_KEY[r]) : r}
 								</option>
 							))}
 						</select>
 					</Field>
-					<Field label="Password">
+					<Field label={t("users.form.password")}>
 						<input
 							className="field__input"
 							type="password"
@@ -119,6 +122,7 @@ export function CreateUserModal({ onClose, onCreated }: Props) {
 							placeholder="••••••••"
 							autoComplete="new-password"
 							onChange={(e) => set("password", e.target.value)}
+							dir="ltr"
 						/>
 					</Field>
 				</div>
