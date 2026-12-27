@@ -3,6 +3,7 @@ import { Field } from "../../components/ui/Field";
 import { Modal } from "../../components/ui/Modal";
 import { api, errMsg } from "../../lib/api";
 import type { Category, Investigation, NewInvestigation } from "./types";
+import { useT } from "../../i18n/useT";
 
 interface Props {
 	/** null = create a new investigation */
@@ -23,6 +24,7 @@ export function InvestigationFormModal({
 	onSaved,
 	onCategoryCreated,
 }: Props) {
+	const t = useT();
 	const isEdit = !!investigation;
 	const [form, setForm] = useState<NewInvestigation>({
 		test_code: investigation?.test_code ?? "",
@@ -79,13 +81,15 @@ export function InvestigationFormModal({
 		<Modal
 			size="wide"
 			title={
-				isEdit ? `Edit Test — ${investigation.test_code}` : "New Investigation"
+				isEdit
+					? t("inv.form.edit", { code: investigation.test_code })
+					: t("inv.form.new")
 			}
 			onClose={onClose}
 			footer={
 				<>
 					<button className="action-btn" onClick={onClose}>
-						Cancel
+						{t("common.cancel")}
 					</button>
 					<button
 						className="save-btn"
@@ -94,7 +98,11 @@ export function InvestigationFormModal({
 							saving || !form.test_code.trim() || !form.test_name.trim()
 						}
 					>
-						{saving ? "Saving..." : isEdit ? "Save Changes" : "Create Test"}
+						{saving
+							? t("common.saving")
+							: isEdit
+								? t("common.saveChanges")
+								: t("inv.form.create")}
 					</button>
 				</>
 			}
@@ -103,7 +111,7 @@ export function InvestigationFormModal({
 				{error && <div className="error">{error}</div>}
 
 				<div className="modal-grid modal-grid--3">
-					<Field label="Test Code *">
+					<Field label={t("inv.form.code")}>
 						<input
 							className="field__input"
 							value={form.test_code}
@@ -111,16 +119,17 @@ export function InvestigationFormModal({
 							placeholder="HGB"
 						/>
 					</Field>
-					<Field label="Test Name *" span={2}>
+					<Field label={t("inv.form.name")} span={2}>
 						<input
 							className="field__input"
 							value={form.test_name}
 							onChange={(e) => set("test_name", e.target.value)}
 							placeholder="Hemoglobin"
+							dir="auto"
 						/>
 					</Field>
 
-					<Field label="Category">
+					<Field label={t("inv.col.category")}>
 						<select
 							className="field__input"
 							value={form.category_id ?? ""}
@@ -140,67 +149,72 @@ export function InvestigationFormModal({
 							value={newCatName}
 							onChange={(e) => setNewCatName(e.target.value)}
 							onKeyDown={(e) => e.key === "Enter" && addCategory()}
-							placeholder="Add new category..."
+							placeholder={t("inv.form.addCategory")}
 						/>
 						<button type="button" className="action-btn" onClick={addCategory}>
-							Add
+							{t("common.add")}
 						</button>
 					</div>
 
-					<Field label="Unit">
+					<Field label={t("results.col.unit")}>
 						<input
 							className="field__input"
 							value={form.unit ?? ""}
 							onChange={(e) => set("unit", e.target.value)}
 							placeholder="g/dL"
+							dir="ltr"
 						/>
 					</Field>
-					<Field label="Cost">
+					<Field label={t("inv.col.cost")}>
 						<input
 							className="field__input"
 							type="number"
 							step="0.01"
 							value={form.cost}
 							onChange={(e) => set("cost", parseFloat(e.target.value) || 0)}
+							dir="ltr"
 						/>
 					</Field>
-					<Field label="Result Type">
+					<Field label={t("inv.form.resultType")}>
 						<select
 							className="field__input"
 							value={form.result_type}
 							onChange={(e) => set("result_type", e.target.value)}
 						>
-							<option value="numeric">Numeric</option>
-							<option value="text">Text</option>
-							<option value="multi_field">Multi-field</option>
+							<option value="numeric">{t("inv.type.numeric")}</option>
+							<option value="text">{t("inv.type.text")}</option>
+							<option value="multi_field">{t("inv.type.multi_field")}</option>
 						</select>
 					</Field>
 
-					<Field label="Critical Low">
+					<Field label={t("inv.form.criticalLow")}>
 						<input
 							className="field__input"
 							type="number"
 							step="0.01"
 							value={form.critical_low ?? ""}
 							onChange={(e) => set("critical_low", numOrNull(e.target.value))}
+							dir="ltr"
 						/>
 					</Field>
-					<Field label="Critical High">
+					<Field label={t("inv.form.criticalHigh")}>
 						<input
 							className="field__input"
 							type="number"
 							step="0.01"
 							value={form.critical_high ?? ""}
 							onChange={(e) => set("critical_high", numOrNull(e.target.value))}
+							dir="ltr"
 						/>
 					</Field>
 
-					<Field label="Description" span={3}>
+					<Field label={t("common.description")} span={3}>
 						<textarea
 							className="field__input field__textarea"
 							value={form.description ?? ""}
 							onChange={(e) => set("description", e.target.value)}
-							placeholder="Optional notes about this test..."
+							placeholder={t("inv.form.descPlaceholder")}
+							dir="auto"
 						/>
 					</Field>
 				</div>

@@ -8,6 +8,7 @@ import type {
 	Profile,
 	ProfileWithTests,
 } from "./types";
+import { useT } from "../../i18n/useT";
 
 interface Props {
 	/** null = create a new profile */
@@ -17,6 +18,7 @@ interface Props {
 }
 
 export function ProfileFormModal({ profile, onClose, onSaved }: Props) {
+	const t = useT();
 	const isEdit = !!profile;
 	const [name, setName] = useState(profile?.name ?? "");
 	const [description, setDescription] = useState(profile?.description ?? "");
@@ -83,19 +85,25 @@ export function ProfileFormModal({ profile, onClose, onSaved }: Props) {
 	return (
 		<Modal
 			size="wide"
-			title={profile ? `Edit Profile — ${profile.name}` : "New Profile / Panel"}
+			title={
+				profile ? t("inv.prof.edit", { name: profile.name }) : t("inv.prof.new")
+			}
 			onClose={onClose}
 			footer={
 				<>
 					<button className="action-btn" onClick={onClose}>
-						Cancel
+						{t("common.cancel")}
 					</button>
 					<button
 						className="save-btn"
 						onClick={submit}
 						disabled={saving || !name.trim() || selected.size === 0}
 					>
-						{saving ? "Saving..." : isEdit ? "Save Changes" : "Create Profile"}
+						{saving
+							? t("common.saving")
+							: isEdit
+								? t("common.saveChanges")
+								: t("inv.prof.create")}
 					</button>
 				</>
 			}
@@ -104,7 +112,7 @@ export function ProfileFormModal({ profile, onClose, onSaved }: Props) {
 				{error && <div className="error">{error}</div>}
 
 				<div className="modal-grid">
-					<Field label="Profile Name *">
+					<Field label={t("inv.prof.name")}>
 						<input
 							className="field__input"
 							value={name}
@@ -112,7 +120,7 @@ export function ProfileFormModal({ profile, onClose, onSaved }: Props) {
 							placeholder="CBC"
 						/>
 					</Field>
-					<Field label="Description">
+					<Field label={t("common.description")}>
 						<input
 							className="field__input"
 							value={description}
@@ -122,17 +130,17 @@ export function ProfileFormModal({ profile, onClose, onSaved }: Props) {
 					</Field>
 				</div>
 
-				<Field label={`Select Tests (${selected.size} selected)`}>
+				<Field label={t("inv.prof.select", { count: selected.size })}>
 					<div className="test-picker">
-						{allTests.map((t) => (
-							<label key={t.id} className="test-picker__item">
+						{allTests.map((test) => (
+							<label key={test.id} className="test-picker__item">
 								<input
 									type="checkbox"
-									checked={selected.has(t.id)}
-									onChange={() => toggleTest(t.id)}
+									checked={selected.has(test.id)}
+									onChange={() => toggleTest(test.id)}
 								/>
-								<span className="font-mono cell-muted">{t.test_code}</span>
-								<span>{t.test_name}</span>
+								<span className="font-mono cell-muted">{test.test_code}</span>
+								<span>{test.test_name}</span>
 							</label>
 						))}
 					</div>

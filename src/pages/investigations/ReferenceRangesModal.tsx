@@ -5,6 +5,8 @@ import { api, errMsg } from "../../lib/api";
 import { useCan } from "../../lib/permissions";
 import type { Investigation, ReferenceRange } from "./types";
 import { AGE_GROUPS, GENDERS } from "./types";
+import { useT } from "../../i18n/useT";
+import { ageGroupLabel, refGenderLabel } from "./labels";
 
 const EMPTY = {
 	age_group: "adult",
@@ -21,6 +23,7 @@ export function ReferenceRangesModal({
 	investigation: Investigation;
 	onClose: () => void;
 }) {
+	const t = useT();
 	const [ranges, setRanges] = useState<ReferenceRange[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
@@ -72,10 +75,9 @@ export function ReferenceRangesModal({
 
 	const removeRange = async (id: string) => {
 		const ok = await confirm({
-			title: "Remove reference range",
-			message:
-				"Remove this reference range? Abnormal flags on new results will no longer use it.",
-			confirmLabel: "Remove",
+			title: t("inv.ranges.remove.title"),
+			message: t("inv.ranges.remove.message"),
+			confirmLabel: t("common.remove"),
 			tone: "danger",
 		});
 		if (!ok) return;
@@ -88,11 +90,14 @@ export function ReferenceRangesModal({
 	return (
 		<Modal
 			size="wide"
-			title={`Reference Ranges — ${investigation.test_name} (${investigation.unit ?? "no unit"})`}
+			title={t("inv.ranges.title", {
+				name: investigation.test_name,
+				unit: investigation.unit ?? t("inv.ranges.noUnit"),
+			})}
 			onClose={onClose}
 			footer={
 				<button className="action-btn" onClick={onClose}>
-					Close
+					{t("common.close")}
 				</button>
 			}
 		>
@@ -100,32 +105,32 @@ export function ReferenceRangesModal({
 				{error && <div className="error">{error}</div>}
 
 				{loading ? (
-					<div className="loading">Loading...</div>
+					<div className="loading">{t("common.loading")}</div>
 				) : (
 					<table className="mini-table">
 						<thead>
 							<tr>
-								<th>Age Group</th>
-								<th>Gender</th>
-								<th>Min</th>
-								<th>Max</th>
+								<th>{t("inv.ranges.ageGroup")}</th>
+								<th>{t("common.gender")}</th>
+								<th>{t("inv.ranges.min")}</th>
+								<th>{t("inv.ranges.max")}</th>
 								<th></th>
 							</tr>
 						</thead>
 						<tbody>
 							{ranges.map((r) => (
 								<tr key={r.id}>
-									<td className="capitalize">{r.age_group}</td>
-									<td className="capitalize">{r.gender}</td>
-									<td>{r.min_value ?? "—"}</td>
-									<td>{r.max_value ?? "—"}</td>
+									<td>{ageGroupLabel(t, r.age_group)}</td>
+									<td>{refGenderLabel(t, r.gender)}</td>
+									<td dir="ltr">{r.min_value ?? "—"}</td>
+									<td dir="ltr">{r.max_value ?? "—"}</td>
 									<td>
 										{can("catalogue.edit") && (
 											<button
 												className="action-btn"
 												onClick={() => removeRange(r.id)}
 											>
-												Remove
+												{t("common.remove")}
 											</button>
 										)}
 									</td>
@@ -140,7 +145,7 @@ export function ReferenceRangesModal({
 									>
 										{AGE_GROUPS.map((g) => (
 											<option key={g} value={g}>
-												{g}
+												{ageGroupLabel(t, g)}
 											</option>
 										))}
 									</select>
@@ -153,7 +158,7 @@ export function ReferenceRangesModal({
 									>
 										{GENDERS.map((g) => (
 											<option key={g} value={g}>
-												{g}
+												{refGenderLabel(t, g)}
 											</option>
 										))}
 									</select>
@@ -165,6 +170,7 @@ export function ReferenceRangesModal({
 										step="0.01"
 										value={draft.min_value}
 										onChange={(e) => setField("min_value", e.target.value)}
+										dir="ltr"
 									/>
 								</td>
 								<td>
@@ -174,12 +180,13 @@ export function ReferenceRangesModal({
 										step="0.01"
 										value={draft.max_value}
 										onChange={(e) => setField("max_value", e.target.value)}
+										dir="ltr"
 									/>
 								</td>
 								{can("catalogue.edit") && (
 									<td>
 										<button className="save-btn" onClick={addRange}>
-											Add
+											{t("common.add")}
 										</button>
 									</td>
 								)}

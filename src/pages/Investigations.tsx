@@ -9,8 +9,10 @@ import { ProfilesView } from "./investigations/ProfilesView";
 import { ReferenceRangesModal } from "./investigations/ReferenceRangesModal";
 import type { Category, Investigation, Profile } from "./investigations/types";
 import { useInvestigationList } from "./investigations/useInvestigationList";
+import { useT } from "../i18n/useT";
 
 export default function Investigations() {
+	const t = useT();
 	const [view, setView] = useState<"tests" | "profiles">("tests");
 	const [categories, setCategories] = useState<Category[]>([]);
 	const [showForm, setShowForm] = useState<Investigation | null | "new">(null);
@@ -37,7 +39,7 @@ export default function Investigations() {
 
 	return (
 		<Page
-			title="Investigation"
+			title={t("nav.investigations")}
 			actionBtn={
 				can("catalogue.edit") ? (
 					<button
@@ -46,14 +48,14 @@ export default function Investigations() {
 							view === "tests" ? setShowForm("new") : setShowProfileForm("new")
 						}
 					>
-						{view === "tests" ? "+ New Test" : "+ New Profile"}
+						{view === "tests" ? t("inv.newTest") : t("inv.newProfile")}
 					</button>
 				) : undefined
 			}
 		>
 			<Tabs>
 				<Tab
-					title="Individual Tests"
+					title={t("requests.tests.individual")}
 					onActive={() => setView("tests")}
 					element={
 						<IndividualTests
@@ -65,7 +67,7 @@ export default function Investigations() {
 					}
 				/>
 				<Tab
-					title="Profiles & Panels"
+					title={t("requests.tests.profiles")}
 					onActive={() => setView("profiles")}
 					element={
 						<ProfilesView

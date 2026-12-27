@@ -6,6 +6,7 @@ import { api, errMsg } from "../../lib/api";
 import { useCan } from "../../lib/permissions";
 import { ProfileFormModal } from "./ProfileFormModal";
 import type { Profile } from "./types";
+import { useT, useTp } from "../../i18n/useT";
 
 interface Props {
 	showForm: Profile | null | "new";
@@ -13,6 +14,8 @@ interface Props {
 }
 
 export function ProfilesView({ showForm, setShowForm }: Props) {
+	const t = useT();
+	const tp = useTp();
 	const confirm = useConfirm();
 	const [profiles, setProfiles] = useState<Profile[]>([]);
 	const [loading, setLoading] = useState(true);
@@ -50,9 +53,9 @@ export function ProfilesView({ showForm, setShowForm }: Props) {
 
 	const remove = async (p: Profile) => {
 		const ok = await confirm({
-			title: "Delete profile",
-			message: `Delete profile "${p.name}"? This won't delete the underlying tests.`,
-			confirmLabel: "Delete",
+			title: t("inv.prof.delete.title"),
+			message: t("inv.prof.delete.message", { name: p.name }),
+			confirmLabel: t("common.delete"),
 			tone: "danger",
 		});
 		if (!ok) return;
@@ -64,42 +67,47 @@ export function ProfilesView({ showForm, setShowForm }: Props) {
 			{error && <div className="error">{error}</div>}
 
 			<DataTable
+				loadingState={loading}
+				emptyState={t("inv.prof.empty")}
+				sticky={false}
 				rows={profiles}
 				getRowKey={(p) => p.id}
 				columns={[
 					{
 						key: "name",
-						header: "Name",
-						cell: (p) => <strong>{p.name}</strong>,
+						header: t("patients.col.name"),
+						cell: (p) => <strong dir="auto">{p.name}</strong>,
 					},
 					{
 						key: "description",
-						header: "Description",
+						header: t("common.description"),
 						cell: (p) => (
-							<span className="cell-muted">{p.description ?? "—"}</span>
+							<span className="cell-muted" dir="auto">
+								{p.description ?? "—"}
+							</span>
 						),
 					},
 					{
 						key: "test_count",
-						header: "Tests",
+						header: t("requests.col.tests"),
 						cell: (p) => (
 							<span className="badge-count">
-								{p.test_count} {p.test_count === 1 ? "test" : "tests"}
+								{tp("requests.testCount", p.test_count)}
 							</span>
 						),
 					},
 					{
 						key: "is_active",
-						header: "Status",
+						header: t("common.status"),
 						cell: (p) => (
 							<StatusBadge tone={p.is_active ? "success" : "danger"}>
-								{p.is_active ? "Active" : "Disabled"}
+								{p.is_active ? t("common.active") : t("common.disabled")}
 							</StatusBadge>
 						),
 					},
 					{
 						key: "actions",
-						header: "Actions",
+						header: t("common.actions"),
 						cell: (p) => (
 							<div className="row-actions">
 								{can("catalogue.edit") && (
@@ -108,19 +116,19 @@ export function ProfilesView({ showForm, setShowForm }: Props) {
 											className="action-btn"
 											onClick={() => setShowForm(p)}
 										>
-											Edit
+											{t("common.edit")}
 										</button>
 										<button
 											className="action-btn"
 											onClick={() => toggleActive(p)}
 										>
-											{p.is_active ? "Disable" : "Enable"}
+											{p.is_active ? t("common.disable") : t("common.enable")}
 										</button>
 										<button
 											className="action-btn action-btn--danger"
 											onClick={() => remove(p)}
 										>
-											Delete
+											{t("common.delete")}
 										</button>
 									</>
 								)}
@@ -128,9 +136,6 @@ export function ProfilesView({ showForm, setShowForm }: Props) {
 						),
 					},
 				]}
-				loadingState={loading}
-				emptyState="No profiles yet. Create one to bundle common tests together (e.g. CBC, LFT)."
-				sticky={false}
 			/>
 
 			{showForm && (

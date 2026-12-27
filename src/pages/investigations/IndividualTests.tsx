@@ -8,6 +8,7 @@ import { money } from "../../lib/format";
 import { useCan } from "../../lib/permissions";
 import type { Category, Investigation } from "./types";
 import type { useInvestigationList } from "./useInvestigationList";
+import { useT } from "../../i18n/useT";
 
 interface Props {
 	categories: Category[];
@@ -17,6 +18,7 @@ interface Props {
 }
 
 export function IndividualTests({ categories, list, onEdit, onRanges }: Props) {
+	const t = useT();
 	const confirm = useConfirm();
 	const { items, loading, load, reload, setError } = list;
 	const [activeCat, setActiveCat] = useState<string | null>(null);
@@ -26,8 +28,8 @@ export function IndividualTests({ categories, list, onEdit, onRanges }: Props) {
 
 	// Debounced fetch whenever the filter changes (also runs on first mount).
 	useEffect(() => {
-		const t = setTimeout(() => load(activeCat, query), 200);
-		return () => clearTimeout(t);
+		const timer = setTimeout(() => load(activeCat, query), 200);
+		return () => clearTimeout(timer);
 	}, [activeCat, query, load]);
 
 	async function run(action: () => Promise<unknown>) {
@@ -49,9 +51,12 @@ export function IndividualTests({ categories, list, onEdit, onRanges }: Props) {
 
 	const remove = async (inv: Investigation) => {
 		const ok = await confirm({
-			title: "Delete test",
-			message: `Delete "${inv.test_name}" (${inv.test_code})? This removes its reference ranges too.`,
-			confirmLabel: "Delete",
+			title: t("inv.delete.title"),
+			message: t("inv.delete.message", {
+				name: inv.test_name,
+				code: inv.test_code,
+			}),
+			confirmLabel: t("common.delete"),
 			tone: "danger",
 		});
 		if (!ok) return;
@@ -70,68 +75,85 @@ export function IndividualTests({ categories, list, onEdit, onRanges }: Props) {
 				/>
 				<input
 					className="field__input search"
-					placeholder="Search test name or code..."
+					placeholder={t("inv.search")}
 					value={query}
 					onChange={(e) => setQuery(e.target.value)}
 				/>
 			</div>
 
 			<DataTable
+				loadingState={loading}
+				emptyState={t("inv.empty")}
+				sticky={false}
 				rows={items}
 				getRowKey={(r) => r.id}
 				columns={[
 					{
 						key: "test_code",
-						header: "Code",
+						header: t("common.code"),
 						cell: (s) => <span className="font-mono">{s.test_code}</span>,
 					},
-					{ key: "test_name", header: "Test Name" },
+					{
+						key: "test_name",
+						header: t("inv.col.name"),
+						cell: (s) => <span dir="auto">{s.test_name}</span>,
+					},
 					{
 						key: "category_name",
-						header: "Category",
+						header: t("inv.col.category"),
 						cell: (s) => (
-							<span className="cell-muted">{s.category_name ?? "—"}</span>
+							<span className="cell-muted" dir="auto">
+								{s.category_name ?? "—"}
+							</span>
 						),
 					},
 					{
 						key: "unit",
-						header: "Unit",
-						cell: (s) => <span className="cell-muted">{s.unit ?? "—"}</span>,
+						header: t("results.col.unit"),
+						cell: (s) => (
+							<span className="cell-muted" dir="ltr">
+								{s.unit ?? "—"}
+							</span>
+						),
 					},
-					{ key: "cost", header: "Cost", cell: (s) => money(s.cost) },
+					{
+						key: "cost",
+						header: t("inv.col.cost"),
+						cell: (s) => <span dir="ltr">{money(s.cost)}</span>,
+					},
 					{
 						key: "is_active",
-						header: "Status",
+						header: t("common.status"),
 						cell: (s) => (
 							<StatusBadge tone={s.is_active ? "success" : "danger"}>
-								{s.is_active ? "Active" : "Disabled"}
+								{s.is_active ? t("common.active") : t("common.disabled")}
 							</StatusBadge>
 						),
 					},
 					{
 						key: "actions",
-						header: "Actions",
+						header: t("common.actions"),
 						cell: (s) => (
 							<div className="row-actions">
 								<button className="action-btn" onClick={() => onRanges(s)}>
-									Ranges
+									{t("inv.ranges")}
 								</button>
 								{can("catalogue.edit") && (
 									<>
 										<button className="action-btn" onClick={() => onEdit(s)}>
-											Edit
+											{t("common.edit")}
 										</button>
 										<button
 											className="action-btn"
 											onClick={() => toggleActive(s)}
 										>
-											{s.is_active ? "Disable" : "Enable"}
+											{s.is_active ? t("common.disable") : t("common.enable")}
 										</button>
 										<button
 											className="action-btn action-btn--danger"
 											onClick={() => remove(s)}
 										>
-											Delete
+											{t("common.delete")}
 										</button>
 									</>
 								)}
@@ -139,9 +161,6 @@ export function IndividualTests({ categories, list, onEdit, onRanges }: Props) {
 						),
 					},
 				]}
-				loadingState={loading}
-				emptyState="No investigations found."
-				sticky={false}
 			/>
 		</>
 	);
