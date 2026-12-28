@@ -26,6 +26,11 @@ body {
 		color var(--t-normal);
 }
 
+/* Letter-spacing breaks Arabic joining and moves diacritics off their letters. */
+[lang="ar"] * {
+	letter-spacing: normal !important;
+}
+
 #root {
 	height: 100%;
 	display: flex;

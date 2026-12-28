@@ -424,6 +424,10 @@ select.field__input option {
 .table tbody tr:hover td:first-child {
 	box-shadow: inset 2px 0 0 var(--accent);
 }
+[dir="rtl"] .table tbody tr:hover td:first-child,
+[dir="rtl"] .table tbody tr.row--selected td:first-child {
+	box-shadow: inset -2px 0 0 var(--accent);
+}
 
 /* row states */
 .table tbody tr.row--selected td {
@@ -466,6 +470,10 @@ select.field__input option {
 	gap: var(--sp-1);
 	justify-content: flex-end;
 }
+[dir="rtl"] .row-actions {
+	justify-content: flex-start;
+}
+
 .row-actions .action-btn {
 	height: 28px;
 	padding: 0 10px;
@@ -554,6 +562,7 @@ select.field__input option {
 }
 
 .field--row {
+	display: flex;
 	flex-direction: row;
 	align-items: flex-end;
 	gap: var(--sp-2);
