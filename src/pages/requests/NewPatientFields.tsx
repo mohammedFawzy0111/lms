@@ -38,6 +38,7 @@ export function NewPatientFields({ value, onChange }: Props) {
 					type="date"
 					value={value.date_of_birth}
 					onChange={(e) => onChange({ date_of_birth: e.target.value })}
+					dir="ltr"
 				/>
 			</Field>
 			<Field

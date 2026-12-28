@@ -63,7 +63,11 @@ export function WorkQueue({ items, loading, onOpen, onViewAll }: Props) {
 								{q.urgent && (
 									<StatusBadge tone="danger">{t("common.urgent")}</StatusBadge>
 								)}
-								<ChevronRight size={14} className="queue__go" aria-hidden />
+								<ChevronRight
+									size={14}
+									className="queue__go icon-flip"
+									aria-hidden
+								/>
 							</button>
 						</li>
 					))}

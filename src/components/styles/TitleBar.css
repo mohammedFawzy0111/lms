@@ -6,9 +6,13 @@
 	-webkit-app-region: no-drag;
 }
 
+[dir="rtl"] .titlebar__search {
+	direction: rtl;
+}
+
 .titlebar__search-icon {
 	position: absolute;
-	left: 10px;
+	inset-inline-start: 10px;
 	top: 50%;
 	transform: translateY(-50%);
 	color: var(--text-muted);
@@ -18,7 +22,8 @@
 .titlebar__search-input {
 	width: 100%;
 	height: 26px;
-	padding: 0 var(--sp-3) 0 28px;
+	padding-block: 0;
+	padding-inline: 28px var(--sp-3);
 	font-size: 12px;
 	font-family: var(--font-sans);
 	background: var(--bg-elevated);
@@ -40,8 +45,7 @@
 .titlebar__search-results {
 	position: absolute;
 	top: 32px;
-	left: 0;
-	right: 0;
+	inset-inline: 0;
 	background: var(--bg-surface);
 	border: 1px solid var(--border-strong);
 	border-radius: var(--r-md);
@@ -109,6 +113,7 @@
 		background var(--t-normal),
 		border-color var(--t-normal);
 	flex-shrink: 0;
+	direction: ltr;
 }
 
 .titlebar__left {

@@ -59,7 +59,11 @@ export function RequestsTable({
 				{
 					key: "request_no",
 					header: t("requests.col.no"),
-					cell: (r) => <span className="font-mono">{r.request_no}</span>,
+					cell: (r) => (
+						<span className="font-mono nowrap" dir="ltr">
+							{r.request_no}
+						</span>
+					),
 				},
 				{
 					key: "patient_name",

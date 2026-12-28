@@ -105,7 +105,11 @@ export default function Shell() {
 					onClick={() => setCollapsed((c) => !c)}
 					title={collapsed ? t("shell.expand") : t("shell.collapse")}
 				>
-					{collapsed ? <ChevronRight size={13} /> : <ChevronLeft size={13} />}
+					{collapsed ? (
+						<ChevronRight size={13} className="icon-flip" />
+					) : (
+						<ChevronLeft size={13} className="icon-flip" />
+					)}
 				</button>
 
 				{/* Nav */}

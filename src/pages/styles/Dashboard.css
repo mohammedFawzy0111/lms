@@ -42,6 +42,7 @@
 	flex-wrap: wrap;
 }
 .day__headline {
+	line-height: 1.4;
 	margin: 0;
 	font-size: 22px;
 	font-weight: 600;
@@ -97,8 +98,8 @@
 .day__figures {
 	display: flex;
 	gap: var(--sp-8);
-	padding-left: var(--sp-8);
-	border-left: 1px solid var(--border);
+	padding-inline-start: var(--sp-8);
+	border-inline-start: 1px solid var(--border);
 }
 .figure {
 	display: flex;
@@ -127,9 +128,9 @@
 		gap: var(--sp-5);
 	}
 	.day__figures {
-		padding-left: 0;
+		padding-inline-start: 0;
 		padding-top: var(--sp-4);
-		border-left: none;
+		border-inline-start: none;
 		border-top: 1px solid var(--border);
 	}
 }
@@ -148,13 +149,13 @@
 	gap: var(--sp-4);
 	width: 100%;
 	padding: var(--sp-3) var(--sp-3);
-	text-align: left;
+	text-align: start;
 	font: inherit;
 	color: inherit;
 	cursor: pointer;
 	background: none;
 	border: none;
-	border-left: 3px solid transparent;
+	border-inline-start: 3px solid transparent;
 	border-bottom: 1px solid var(--border);
 	transition: background var(--t-fast);
 }
@@ -169,7 +170,7 @@
 	outline-offset: -2px;
 }
 .queue__row--urgent {
-	border-left-color: var(--danger);
+	border-inline-start-color: var(--danger);
 }
 .queue__who {
 	display: flex;

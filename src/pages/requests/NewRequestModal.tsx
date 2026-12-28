@@ -220,6 +220,7 @@ export function NewRequestModal({ onClose, onSaved }: Props) {
 							onChange={(e) =>
 								setOrderField({ collectionDate: e.target.value })
 							}
+							dir="ltr"
 						/>
 					</Field>
 					<Field label={t("requests.dueDate")}>
@@ -228,6 +229,7 @@ export function NewRequestModal({ onClose, onSaved }: Props) {
 							type="date"
 							value={order.dueDate}
 							onChange={(e) => setOrderField({ dueDate: e.target.value })}
+							dir="ltr"
 						/>
 					</Field>
 					<Field label={t("common.notes")}>

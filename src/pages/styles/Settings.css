@@ -82,7 +82,7 @@ fieldset {
 .theme-card__label {
 	padding: 6px 8px;
 	font-size: 12px;
-	text-align: left;
+	text-align: start;
 	color: var(--text-secondary);
 	background: var(--bg-surface);
 }
